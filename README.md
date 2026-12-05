@@ -2,6 +2,13 @@
 
 校园二手商品课程设计。原生网页通过 FastAPI 连接 SQL Server，在独立的 `CampusMarket` 数据库中保存商品、收藏、预约和成交记录。
 
+## 课程设计资料
+
+- [课程设计文档（Word）](docs/校园集市_课程设计文档.docx) · [Markdown 与配图](docs/校园集市_课程设计文档.md)
+- [安装操作与数据库使用指南（Word）](docs/校园集市_安装操作与数据库使用指南.docx) · [Markdown](docs/校园集市_安装操作与数据库使用指南.md)
+- [SQL 练习十题及参考答案（Word）](docs/校园集市_SQL练习十题及参考答案.docx) · [可运行查询](docs/校园集市_SQL练习十题及参考答案.sql)
+- [逐段演示操作与讲稿（Word）](docs/校园集市_演示操作与讲稿.docx) · [录屏使用的核对查询](docs/校园集市_演示查询.sql)
+
 ## 启动
 
 ### 新 Windows 电脑首次使用
