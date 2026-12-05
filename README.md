@@ -4,7 +4,7 @@
 
 ## SQLite 免安装教室版
 
-[下载 Windows x64 离线演示包](https://github.com/Gaoyu77/campus-market/releases/download/sqlite-classroom-v1.0.0/campus-market-sqlite-win-x64.zip) · [SQLite 使用说明](sqlite-classroom/先读我.txt) · [发布页](https://github.com/Gaoyu77/campus-market/releases/tag/sqlite-classroom-v1.0.0)
+[下载 U 盘完整版（Windows x64，含两份录像）](https://github.com/Gaoyu77/campus-market/releases/download/sqlite-classroom-v1.0.0/campus-market-sqlite-win-x64-usb-full.zip) · [SQLite 实机演示录像](sqlite-classroom/课堂资料/校园集市_SQLite教室版演示.mp4) · [SQLite 使用说明](sqlite-classroom/先读我.txt) · [发布页](https://github.com/Gaoyu77/campus-market/releases/tag/sqlite-classroom-v1.0.0)
 
 在教室电脑上将 ZIP 全部解压到可写目录，双击 **启动校园集市.cmd**。包内已配好 Python 和 SQLite，可离线使用。首页和 SQL 查询页都能打开原字段名版、中文标注版 E-R 图。以小高预约小张的课堂演示讲义，执行预设 SQL，再取消并重查，可按同一订单号观察状态变化。
 
@@ -15,7 +15,7 @@ SQLite 源码、初始示例数据库和查询练习位于 `sqlite-classroom/`�
 - [课程设计文档（Word）](docs/校园集市_课程设计文档.docx) · [Markdown 与配图](docs/校园集市_课程设计文档.md)
 - [安装操作与数据库使用指南（Word）](docs/校园集市_安装操作与数据库使用指南.docx) · [Markdown](docs/校园集市_安装操作与数据库使用指南.md)
 - [SQL 练习十题及参考答案（Word）](docs/校园集市_SQL练习十题及参考答案.docx) · [可运行查询](docs/校园集市_SQL练习十题及参考答案.sql)
-- [逐段演示操作与讲稿（Word）](docs/校园集市_演示操作与讲稿.docx) · [录屏使用的核对查询](docs/校园集市_演示查询.sql)
+- [SQL Server 原版演示录像](docs/校园集市_完整演示.mp4) · [逐段演示操作与讲稿（Word）](docs/校园集市_演示操作与讲稿.docx) · [录屏使用的核对查询](docs/校园集市_演示查询.sql)
 
 ## 启动
 
@@ -66,5 +66,3 @@ SQLite 源码、初始示例数据库和查询练习位于 `sqlite-classroom/`�
 收藏接口为 `GET /api/favorites`、`PUT /api/favorites/{id}` 和 `DELETE /api/favorites/{id}`。可运行 `python test_favorites.py` 检查收藏和身份隔离。
 
 交易概览由 `GET /api/overview` 提供，已完成订单价格合计不代表真实收款。`GET /api/favorite-products` 只返回当前演示身份收藏的商品，包含已下架商品。可运行 `python test_overview_consistency.py` 验证统计、下架收藏及卖家一致性约束。
-
-`build_frontend.py` 是交易功能之前生成页面的旧脚本，不要再运行，否则会覆盖当前交易页面。
