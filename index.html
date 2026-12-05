@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>同学集市 · 合并版商品列表</title>
+<title>同学集市 · 全部闲置</title>
 <style>
 
 :root {
@@ -293,6 +293,250 @@ h1[tabindex="-1"]:focus { outline:none }
 .order-row button {margin-right:8px}
 .stats-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:24px 0}
 .stats-card {border:1px solid var(--border);padding:18px}.stats-card p {color:var(--muted);margin:0 0 8px}.stats-card strong {font-size:24px}.stats-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}.stats-groups p {border-bottom:1px solid var(--border);padding:8px 0}
+
+/* 商品列表：清晰的搜索、分类和商品信息层级。 */
+body:not(.detail-view) .header {
+  min-height: 80px;
+  gap: 24px;
+}
+body:not(.detail-view) .brand b {
+  font-size: 21px;
+  font-weight: 700;
+}
+body:not(.detail-view) .searchbox {
+  height: 48px;
+  border: 1px solid #d9d8d4;
+  background: #fafaf9;
+}
+body:not(.detail-view) .searchbox input { font-size: 15px; }
+body:not(.detail-view) .campus {
+  height: 48px;
+  border-color: #d9d8d4;
+  font-size: 14px;
+}
+body:not(.detail-view) .header-actions { gap: 20px; }
+body:not(.detail-view) .quiet { font-size: 14px; min-height: 44px; }
+body:not(.detail-view) .publish { min-height: 46px; padding: 10px 18px; }
+body:not(.detail-view) .discovery { min-height: 36px; padding-bottom: 4px; }
+body:not(.detail-view) .tagline { font-size: 13px; }
+body:not(.detail-view) .nav { gap: 28px; padding: 0; min-height: 50px; }
+body:not(.detail-view) .nav button {
+  position: relative;
+  padding: 13px 2px;
+  min-height: 50px;
+  border-radius: 0;
+  font-size: 15px;
+  background: transparent;
+  color: var(--muted);
+}
+body:not(.detail-view) .nav button.active { color: var(--text); font-weight: 700; }
+body:not(.detail-view) .nav button.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 2px;
+  right: 2px;
+  height: 3px;
+  background: var(--accent);
+}
+body:not(.detail-view) .nav button:hover { color: var(--text); }
+body:not(.detail-view) .demo-bar {
+  padding: 8px 0;
+  gap: 12px;
+  border-bottom: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+body:not(.detail-view) .demo-bar select { border-radius: 6px; font-size: 13px; }
+body:not(.detail-view) #myOrders { margin-left: auto; }
+body:not(.detail-view) .demo-bar .quiet { font-size: 13px; }
+#listPage { padding-top: 16px; padding-bottom: 24px; }
+#listPage .catalog-header { margin-bottom: 12px; gap: 14px; }
+#listPage .catalog-title { gap: 14px; align-items: baseline; }
+#listPage .catalog-title h2 { font-size: 28px; line-height: 1.4; letter-spacing: -.6px; font-weight: 700; }
+#listPage .catalog-title span { font-size: 14px; }
+#listPage .mobile-filter, #listPage .sort {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 9px 14px;
+  border: 1px solid #deddd9;
+  border-radius: 6px;
+  background: white;
+}
+#listPage .sort { max-width: 160px; }
+#listPage .filters-applied { margin: 0 0 24px; font-size: 13px; }
+#listPage .grid { gap: 36px 24px; }
+#listPage .card { border: 0; border-radius: 0; overflow: visible; }
+#listPage .image-button { border: 1px solid var(--border); border-radius: 8px; }
+#listPage .image-button:hover { border-color: #b8b5ae; }
+#listPage .card-body { display: flex; flex-direction: column; padding: 14px 2px 0; }
+#listPage .product-title { font-size: 16px; line-height: 24px; height: 48px; font-weight: 600; }
+#listPage .product-title:hover { text-decoration: underline; text-underline-offset: 4px; }
+#listPage .meta { order: 1; margin: 6px 0 0; line-height: 22px; font-size: 13px; }
+#listPage .price { order: 2; font-size: 25px; margin: 7px 0 0; font-variant-numeric: tabular-nums; }
+#listPage .like { top: 10px; right: 10px; border: 1px solid #e5e3de; }
+#listPage .like:hover { background: white; border-color: #aaa69e; }
+#listPage .sidebar { padding: 22px; background: #fafaf9; }
+#listPage .filter-section h3, #listPage .checks label { font-size: 14px; }
+#listPage .checks label { min-height: 44px; }
+#listPage .price-fields input { height: 42px; font-size: 14px; }
+#listPage .price-chips button { min-height: 40px; font-size: 13px; }
+#listPage .reset { min-height: 40px; font-size: 14px; }
+#listPage .empty { border: 1px solid var(--border); padding: 76px 20px; }
+#listPage .empty p { font-size: 15px; }
+#listPage .end { padding: 42px 0 16px; font-size: 13px; }
+@media (max-width: 1199px) {
+  body:not(.detail-view) .header { gap: 14px; }
+  body:not(.detail-view) .header-actions { gap: 12px; }
+  #listPage .grid { gap: 30px 20px; }
+}
+@media (max-width: 799px) {
+  body:not(.detail-view) .header { gap: 12px; padding: 16px 0 10px; }
+  body:not(.detail-view) .brand b { font-size: 19px; }
+  body:not(.detail-view) .header-actions { gap: 10px; }
+  body:not(.detail-view) .header-actions .quiet { font-size: 12px; }
+  body:not(.detail-view) .header-actions .publish { min-height: 42px; padding: 8px 10px; font-size: 12px; }
+  body:not(.detail-view) .searchbox { flex-basis: calc(100% - 122px); }
+  body:not(.detail-view) .searchbox input { font-size: 14px; }
+  body:not(.detail-view) .campus { width: 110px; font-size: 13px; }
+  body:not(.detail-view) .nav { gap: 24px; min-height: 52px; }
+  body:not(.detail-view) .nav button { font-size: 14px; min-height: 50px; padding: 13px 1px; }
+  body:not(.detail-view) .demo-bar { gap: 8px; flex-wrap: wrap; }
+  body:not(.detail-view) .demo-bar .quiet { font-size: 12px; }
+  #listPage { padding-top: 18px; }
+  #listPage .catalog-title { width: auto; gap: 8px; }
+  #listPage .catalog-title h2 { font-size: 22px; }
+  #listPage .catalog-header { gap: 10px; }
+  #listPage .mobile-filter { margin-left: auto; padding: 9px 12px; font-size: 13px; }
+  #listPage .sort { max-width: 132px; padding: 9px; font-size: 13px; }
+  #listPage .grid { gap: 28px 14px; }
+  #listPage .card-body { padding-top: 11px; }
+  #listPage .product-title { font-size: 14px; line-height: 22px; height: 44px; }
+  #listPage .meta { font-size: 12px; margin-top: 4px; }
+  #listPage .price { font-size: 24px; margin-top: 5px; }
+  #listPage .like { top: 6px; right: 6px; }
+  #listPage .sidebar { padding: 16px; }
+  #listPage .filters-applied { margin-bottom: 18px; }
+}
+
+/* Desktop product detail: match the catalog's quiet, image-led layout. */
+@media (min-width: 800px) {
+  #itemPage { padding: 22px 0 44px; }
+  #itemPage .item-breadcrumb { font-size: 13px; margin-bottom: 26px; }
+  #itemPage .back-list { min-height: 32px; padding: 4px 0; }
+  #itemPage .back-list:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #itemPage .item-columns { grid-template-columns: minmax(0,1.04fr) minmax(0,1fr); gap: 64px; }
+  #itemPage .item-picture { border-color: #dedbd6; }
+  #itemPage .item-caption { margin-top: 12px; font-size: 13px; }
+  #itemPage .item-status { gap: 14px; margin: 0 0 12px; }
+  #itemPage .item-status strong { font-weight: 600; }
+  #itemPage .item-title { font-size: 30px; line-height: 1.45; letter-spacing: 0; overflow-wrap: anywhere; }
+  #itemPage .item-price { font-size: 44px; line-height: 1.2; margin: 20px 0 10px; }
+  #itemPage .item-price small { font-size: 22px; margin-right: 5px; }
+  #itemPage .item-price del { display: inline-block; font-size: 13px; vertical-align: middle; }
+  #itemPage .item-price-note { margin-bottom: 22px; line-height: 1.7; }
+  #itemPage .item-facts { gap: 14px 20px; padding: 20px 0; }
+  #itemPage .item-facts div { display: flex; align-items: baseline; gap: 12px; }
+  #itemPage .item-facts dt { margin: 0; min-width: 52px; flex-shrink: 0; }
+  #itemPage .item-facts dd { font-size: 14px; line-height: 1.6; }
+  #itemPage .item-seller { padding: 20px 0; }
+  #itemPage .item-seller strong { font-size: 15px; }
+  #itemPage .item-seller .avatar { border: 1px solid var(--border); }
+  #itemPage .item-actions { margin-top: 0; gap: 12px; }
+  #itemPage .item-actions .publish { min-height: 50px; font-size: 15px; }
+  #itemPage .item-save { min-height: 50px; min-width: 132px; font-size: 14px; }
+  #itemPage .item-save:hover { border-color: var(--text); background: var(--subtle); }
+  #itemPage .item-demo { margin-top: 12px; font-size: 13px; line-height: 1.7; }
+  #itemPage .item-description { margin-top: 26px; padding-top: 22px; }
+  #itemPage .item-description h2 { font-size: 17px; margin-bottom: 10px; }
+  #itemPage .item-description p { font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
+  #itemPage .item-meetup { background: none; border-radius: 0; border-left: 2px solid #dedbd6; padding: 0 0 0 14px; margin-top: 24px; }
+  #itemPage .item-meetup strong { font-size: 13px; font-weight: 600; }
+}
+@media (min-width: 800px) and (max-width: 1100px) {
+  #itemPage .item-columns { gap: 32px; }
+  #itemPage .item-title { font-size: 26px; }
+  #itemPage .item-price { font-size: 38px; }
+  #itemPage .item-facts { gap: 14px; }
+  #itemPage .item-facts div { display: block; }
+  #itemPage .item-facts dt { margin-bottom: 4px; }
+}
+@media (min-width: 800px) {
+  body.list-header-fixed:not(.detail-view) .top > .wrap { padding-top: var(--list-header-height); }
+  body.list-header-fixed:not(.detail-view) .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    min-height: 68px;
+    padding: 10px max(28px, calc((100% - 1224px) / 2));
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: nowrap;
+  }
+  body.list-header-fixed:not(.detail-view) .header-actions .quiet { display: none; }
+  body.list-header-fixed:not(.detail-view) .searchbox,
+  body.list-header-fixed:not(.detail-view) .campus { height: 44px; }
+  body.list-header-fixed:not(.detail-view) .header .publish { min-height: 44px; }
+}
+/* Desktop publishing and inventory share the catalog's type and controls. */
+@media (min-width: 800px) {
+  #publishPage, #minePage { padding: 22px 0 44px; }
+  #publishPage .item-breadcrumb, #minePage .item-breadcrumb { font-size: 13px; margin-bottom: 26px; }
+  #publishPage .back-list, #minePage .back-list { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 0; }
+  #publishPage .back-list:hover, #minePage .back-list:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #publishPage .item-breadcrumb { margin-bottom: 20px; }
+  #publishPage .publish-heading { margin-bottom: 24px; }
+  #publishPage .publish-heading h1, #minePage .mine-heading h1 { font-size: 30px; line-height: 1.45; letter-spacing: 0; }
+  #publishPage .publish-heading p, #minePage .mine-heading p { font-size: 14px; line-height: 1.8; }
+  #publishPage .listing-form { grid-template-columns: minmax(0,.9fr) minmax(0,1.2fr); gap: 72px; }
+  #publishPage .field-heading { margin-bottom: 18px; }
+  #publishPage .field-heading h2 { font-size: 17px; }
+  #publishPage .photo-picker { aspect-ratio: 4/3; border-color: #c8c4be; background: #fafaf9; }
+  #publishPage .photo-placeholder { gap: 12px; padding: 28px; }
+  #publishPage .photo-placeholder strong { font-size: 16px; font-weight: 600; }
+  #publishPage .photo-tools { margin-top: 14px; }
+  #publishPage .photo-tools p { line-height: 1.8; }
+  #publishPage .photo-tools button { font-size: 13px; min-height: 32px; }
+  #publishPage .photo-note { padding-top: 20px; margin-top: 22px; }
+  #publishPage .photo-note strong { font-weight: 600; }
+  #publishPage .form-field { font-size: 14px; font-weight: 500; gap: 7px; margin-bottom: 16px; }
+  #publishPage .form-field input, #publishPage .form-field select, #publishPage .form-field textarea {
+    font-size: 15px; font-weight: 400; min-height: 48px; padding: 11px 14px; border-color: #d9d8d4;
+  }
+  #publishPage .form-field textarea { height: 130px; min-height: 130px; line-height: 1.8; }
+  #publishPage .field-row { gap: 20px; }
+  #publishPage .publish-submit { padding-top: 16px; }
+  #publishPage .publish-submit .publish { min-height: 50px; font-size: 15px; }
+  #publishPage .publish-submit p { font-size: 13px; line-height: 1.8; margin-top: 12px; }
+  #minePage .mine-heading { margin-bottom: 20px; }
+  #minePage .mine-heading .publish { min-height: 46px; padding: 10px 18px; }
+  #minePage .mine-account { padding-bottom: 16px; }
+  #minePage .mine-tabs { gap: 30px; }
+  #minePage .mine-tabs button { min-height: 50px; padding: 13px 0; border-bottom-width: 3px; font-size: 15px; }
+  #minePage .mine-tabs button[aria-pressed=true] { border-color: var(--accent); font-weight: 700; }
+  #minePage .mine-tabs button:hover { color: var(--text); }
+  #minePage .mine-row { grid-template-columns: 128px minmax(0,1fr) auto; gap: 28px; padding: 26px 0; }
+  #minePage .mine-row .image-button { border-color: #dedbd6; }
+  #minePage .mine-info h2 { font-size: 17px; line-height: 1.5; margin-bottom: 6px; overflow-wrap: anywhere; }
+  #minePage .mine-info h2 button:hover { text-decoration: underline; text-underline-offset: 4px; }
+  #minePage .mine-info p { line-height: 1.7; }
+  #minePage .mine-info .mine-price { font-size: 26px; line-height: 1.4; margin: 6px 0; }
+  #minePage .mine-actions { gap: 10px; }
+  #minePage .mine-actions button { min-height: 44px; padding: 9px 16px; font-size: 14px; }
+  #minePage .mine-actions button[data-edit] { background: #fafaf9; }
+  #minePage .mine-actions button[data-edit]:hover { border-color: var(--text); }
+  #minePage .mine-actions button[data-toggle]:hover { color: var(--text); }
+  #minePage .mine-empty { padding: 64px 0; }
+}
+@media (min-width: 800px) and (max-width: 1100px) {
+  #publishPage .listing-form { gap: 36px; }
+  #publishPage .publish-heading h1, #minePage .mine-heading h1 { font-size: 28px; }
+  #minePage .mine-row { grid-template-columns: 112px minmax(0,1fr) auto; gap: 20px; }
+  #minePage .mine-actions { gap: 6px; }
+  #minePage .mine-actions button { padding: 9px 12px; }
+}
 </style>
 </head>
 <body>
@@ -585,6 +829,20 @@ function renderItem(p) {
   $('#itemSave').onclick = e => toggleFavorite(p.id,e.currentTarget);
 }
 
+function updateListHeader() {
+  const body = document.body;
+  const fixed = window.innerWidth >= 800 && !body.classList.contains('detail-view') && $('.top').getBoundingClientRect().bottom <= 0;
+  if (fixed && !body.classList.contains('list-header-fixed')) {
+    body.style.setProperty('--list-header-height', $('.header').offsetHeight + 'px');
+  }
+  body.classList.toggle('list-header-fixed', fixed);
+}
+window.addEventListener('scroll', updateListHeader, {passive:true});
+window.addEventListener('resize', () => {
+  document.body.classList.remove('list-header-fixed');
+  updateListHeader();
+});
+
 function showRoute() {
   const match = /^#item-(\d+)$/.exec(location.hash);
   const edit = /^#edit-(\d+)$/.exec(location.hash);
@@ -592,6 +850,7 @@ function showRoute() {
   const isMinePage = location.hash === '#mine';
   const isPublish = location.hash === '#publish' || !!edit;
   document.body.classList.toggle('detail-view',isDetail || isPublish || isMinePage || location.hash === '#orders' || location.hash === '#overview');
+  updateListHeader();
   const isOrders = location.hash === '#orders';
   const isOverview = location.hash === '#overview';
   $('.detail-header-label').textContent = isOverview ? '交易概览 · 同学集市' : isOrders ? '我的订单 · 同学集市' : isMinePage ? '我的闲置 · 同学集市' : isPublish ? (edit?'编辑闲置':'发布闲置')+' · 同学集市' : '商品详情 · 同校闲置，当面看看';
@@ -623,7 +882,7 @@ function showRoute() {
     }
     window.scrollTo(0,0);
   } else {
-    document.title='同学集市 · 合并版商品列表'; render();
+    document.title='同学集市 · 全部闲置'; render();
     requestAnimationFrame(()=>{window.scrollTo(0,listScroll); const trigger=document.querySelector('[data-open="'+lastOpenedId+'"]'); if(trigger)trigger.focus({preventScroll:true});});
   }
 }

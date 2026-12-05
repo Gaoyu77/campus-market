@@ -1,6 +1,6 @@
 # 同学集市：数据库与后端
 
-这是第一版本地开发后端。数据库使用 SQL Server，接口使用 Python FastAPI。当前实现商品的发布、列表、详情、编辑、上下架，数据持久化到独立数据库 `CampusMarket`。不修改课程实验数据库。
+校园二手商品课程设计。原生网页通过 FastAPI 连接 SQL Server，在独立的 `CampusMarket` 数据库中保存商品、收藏、预约和成交记录。
 
 ## 启动
 
@@ -14,9 +14,11 @@
 
 如果要迁移旧电脑的实际商品和订单，请在新电脑用 SSMS 恢复原数据库备份，然后运行 **一键启动.bat**，不要执行首次初始化。GitHub 只保存结构和示例脚本，不包含实际数据库备份。
 
-默认使用 Windows 身份连接 `localhost` 和 `CampusMarket`。命名实例或其他数据库可在启动前设置环境变量 `MARKET_DB_SERVER`、`MARKET_DB_NAME`；端口默认为 8000，可用 `MARKET_PORT` 修改。初始化要求目标库不存在，并需要创建数据库的权限。手动建库时，依次执行 `schema.sql`、`migration_orders.sql`、`migration_users_favorites.sql`、`migration_seller_consistency.sql`、`migration_order_price_check.sql`，之后执行 `seed_demo.py` 和 `seed_trade_examples.sql`。
+默认使用 Windows 身份连接 `localhost` 和 `CampusMarket`。命名实例或其他数据库可在启动前设置环境变量 `MARKET_DB_SERVER`、`MARKET_DB_NAME`；端口默认为 8000，可用 `MARKET_PORT` 修改。初始化要求目标库不存在，并需要创建数据库的权限。手动建库时，依次执行 `schema.sql`、`migration_orders.sql`、`migration_users_favorites.sql`、`migration_seller_consistency.sql`、`migration_order_price_check.sql`、`migration_product_values.sql`，之后执行 `seed_demo.py` 和 `seed_trade_examples.sql`。
 
 一键启动只提供本机网页，不会启动或配置 Cloudflare 隧道；新电脑需要远程演示时，须另行配置受保护的访问入口。接口文档为 http://127.0.0.1:8000/docs，健康检查为 http://127.0.0.1:8000/api/health。
+
+对本次更新前已经完成早期迁移的库，先备份，再在选定的目标库执行 `migration_product_values.sql`。它校验校区和成色，并校正没有订单历史且仍保留原描述的《人间草木》种子记录。已有非标准枚举值时，迁移会报错并回滚。
 
 ## 接口
 
@@ -27,7 +29,7 @@
 - `PUT /api/products/{id}`：修改自己的商品，保留状态和发布时间。
 - `PATCH /api/products/{id}/status`：传入 `{"status":"off_shelf"}` 或 `{"status":"on_sale"}`。
 
-可运行 `python test_smoke.py` 验证数据库连接及核心接口。测试会删除其自身创建的测试商品。
+写入测试请设置 `MARKET_DB_NAME` 指向隔离练习库；测试客户端需要额外依赖，本次验证使用 `python -m pip install httpx2`。可运行 `python test_smoke.py` 验证数据库连接及核心接口。测试会删除其自身创建的测试商品。
 
 ## 当前边界
 

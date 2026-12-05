@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parent
 SERVER = os.environ.get('MARKET_DB_SERVER', 'localhost')
 NAME = os.environ.get('MARKET_DB_NAME', 'CampusMarket')
 SCRIPTS = ('schema.sql', 'migration_orders.sql', 'migration_users_favorites.sql',
-           'migration_seller_consistency.sql', 'migration_order_price_check.sql')
+           'migration_seller_consistency.sql', 'migration_order_price_check.sql',
+           'migration_product_values.sql')
 
 
 def connect(database, autocommit=True):
