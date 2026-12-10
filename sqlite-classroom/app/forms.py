@@ -29,3 +29,27 @@ class ProductInput(BaseModel):
 
 class StatusInput(BaseModel):
     status: Literal['on_sale', 'off_shelf']
+
+class WantedPostInput(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+    category: str = Field(min_length=1, max_length=30)
+    campus: Literal['东校区', '西校区', '南校区']
+    budget: Decimal = Field(ge=0, le=999999, decimal_places=2)
+    description: str = Field(min_length=1, max_length=500)
+
+    @field_validator('title', 'description', 'category')
+    @classmethod
+    def wanted_nonblank(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError('不能只填写空格')
+        return value
+
+
+class WantedResponseInput(BaseModel):
+    product_id: int = Field(gt=0)
+
+
+class ReviewInput(BaseModel):
+    rating: int = Field(ge=1, le=5, strict=True)
+    comment: str = Field(default='', max_length=500)

@@ -85,6 +85,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {
 .price small { font-size:14px; font-weight:500; margin-right:2px }
 .price del { font-size:12px; font-weight:400; color:var(--muted); margin-left:9px; letter-spacing:0 }
 .meta { color:var(--muted); font-size:13px }
+.browse-only { display:inline-block; margin-inline-start:6px; padding:1px 6px; border:1px solid var(--border); border-radius:4px; color:var(--muted); background:white; font-size:12px; font-weight:500; line-height:1.45; white-space:nowrap }
 .seller { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:13px }
 .seller time { margin-left:auto }
 .avatar { display:grid; place-items:center; width:22px; height:22px; background:var(--subtle); border-radius:50%; font-size:11px }
@@ -291,6 +292,23 @@ h1[tabindex="-1"]:focus { outline:none }
 .order-row {padding:20px 0; border-bottom:1px solid var(--border)}
 .order-row p {color:var(--muted); margin:8px 0; font-size:13px}
 .order-row button {margin-right:8px}
+.wanted-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px }
+.wanted-actions label { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px }
+.wanted-actions select { min-width:220px; max-width:min(420px,70vw); padding:9px 10px; border:1px solid var(--border); border-radius:6px; background:white; color:var(--text) }
+.wanted-responses { border-left:2px solid var(--accent); margin-top:16px; padding:4px 0 4px 14px }
+.review-form { max-width:620px; margin-top:14px; padding:18px; border:1px solid var(--border); border-radius:6px }
+.review-form .form-field { margin-bottom:12px }
+.review-form textarea { min-height:90px }
+.review-form [role="alert"] { color:#a12b17 }
+.item-community { margin-top:28px; padding-top:24px; border-top:1px solid var(--border) }
+.item-community h2 { font-size:19px; margin:0 0 12px }
+.item-community p { line-height:1.7; color:var(--muted); font-size:14px; overflow-wrap:anywhere }
+.item-community .review-comment { color:var(--text); white-space:pre-wrap }
+.item-community summary { cursor:pointer; font-size:14px; margin-top:12px }
+#wantedPage #wantedForm { max-width:840px; margin:0 0 28px; padding:20px; border:1px solid var(--border); border-radius:8px }
+#wantedPage #wantedForm .publish-submit { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
+#wantedPage #wantedForm .publish-submit .publish { width:auto; padding:10px 18px }
+#wantedPage #wantedForm .publish-submit p { flex-basis:100% }
 .stats-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:24px 0}
 .stats-card {border:1px solid var(--border);padding:18px}.stats-card p {color:var(--muted);margin:0 0 8px}.stats-card strong {font-size:24px}.stats-groups {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px}.stats-groups p {border-bottom:1px solid var(--border);padding:8px 0}
 
@@ -537,14 +555,41 @@ body:not(.detail-view) .demo-bar .quiet { font-size: 13px; }
   #minePage .mine-actions { gap: 6px; }
   #minePage .mine-actions button { padding: 9px 12px; }
 }
+
+#marketAssistant { margin:auto; width:min(620px,94vw); max-height:88vh; overflow:auto; color:#222; background:white; border:1px solid #ccc; border-radius:12px; padding:22px; }
+#marketAssistant::backdrop { background:rgb(0 0 0 / .32); }
+#marketAssistant header,#marketAssistant article { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#marketAssistant h2 { margin:0; font-size:22px; }
+#marketAssistant form { display:flex; align-items:end; flex-wrap:wrap; gap:10px; margin:18px 0; }
+#marketAssistant label { flex:1 1 115px; font-size:13px; }
+#marketAssistant input,#marketAssistant select { display:block; width:100%; margin-top:5px; padding:8px; border:1px solid #ccc; border-radius:5px; background:white; color:#222; }
+#marketAssistant article,#marketAssistant details { border-top:1px solid #ddd; padding:12px 0; }
+#marketAssistant small { display:block; margin-top:4px; }
+#marketAssistant details { margin-top:16px; }
+#marketAssistant summary { cursor:pointer; font-weight:600; }
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap"><div class="header"><a href="#" class="brand" aria-label="同学集市首页"><svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 13h30v23H5z" stroke="#1a1a1a" stroke-width="2.5"/><path d="M13 15V9a7 7 0 0 1 14 0v6" stroke="#1a1a1a" stroke-width="2.5"/><path d="m13 24 4 4 10-10" stroke="#ff6f0f" stroke-width="3"/></svg><span><b>同学集市</b><small>CAMPUS FINDS</small></span></a><span class="detail-header-label">商品详情 · 同校闲置，当面看看</span><form class="searchbox" id="searchForm" role="search"><label class="sr-only" for="search">搜索闲置</label><input id="search" type="search" placeholder="搜索教材、数码、生活闲置" autocomplete="off"><button aria-label="搜索" type="submit"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button></form><label class="sr-only" for="campus">选择校区</label><select class="campus" id="campus"><option value="">全部校区</option><option value="东校区">东校区</option><option value="西校区">西校区</option><option value="南校区">南校区</option></select><div class="header-actions"><button class="quiet" id="myItems">我的闲置</button><button class="quiet" id="favorites">我的收藏 <span id="favCount">0</span></button><button class="publish" id="publish"><span aria-hidden="true">＋</span> 发布闲置</button></div></div><div class="discovery"><div class="hot-search" aria-label="热门搜索"><span>大家在找</span><button data-search="教材">教材</button><button data-search="耳机">耳机</button><button data-search="自行车">自行车</button></div><p class="tagline">你的闲置，同学的心头好。</p></div><nav class="nav" aria-label="商品分类" id="categories"></nav></div></header>
 <main class="wrap">
-<div class="demo-bar"><label for="demoUser">演示身份</label><select id="demoUser"><option value="demo-gaoyu">小高同学</option><option value="demo-2">小张同学</option></select><button id="myOrders" class="quiet">我的订单</button><button id="overviewButton" class="quiet">交易概览</button></div>
+<div class="demo-bar"><label for="demoUser">演示身份</label><select id="demoUser"><option value="demo-gaoyu">小高同学</option><option value="demo-2">小张同学</option></select><button id="assistantButton" class="quiet">集市助手</button><button id="wantedButton" class="quiet">求购大厅</button><button id="myOrders" class="quiet">我的订单</button><button id="overviewButton" class="quiet">交易概览</button></div>
 <section id="overviewPage" class="mine-page" hidden><div class="item-breadcrumb"><a href="#" class="back-list">← 返回列表</a><span>/</span><span>交易概览</span></div><div class="mine-heading"><div><h1>交易概览</h1><p>根据本机数据库中的全部商品和订单统计。</p></div></div><div id="overviewContent"></div></section>
 <section id="ordersPage" class="mine-page" hidden><div class="item-breadcrumb"><a href="#" class="back-list">← 返回列表</a><span>/</span><span>我的订单</span></div><div class="mine-heading"><div><h1>我的订单</h1><p>买入和卖出的预约记录</p></div></div><div id="orderList"></div></section>
+<section id="wantedPage" class="mine-page" hidden>
+  <div class="item-breadcrumb"><a href="#" class="back-list">← 返回列表</a><span>/</span><span>求购大厅</span></div>
+  <div class="mine-heading"><div><h1>求购大厅</h1><p>发布需要的物品，或用自己在售的商品响应同学。</p></div><button class="publish" id="newWanted">＋ 发布求购</button></div>
+  <form id="wantedForm" class="listing-form" hidden>
+    <label class="form-field">求购名称<input name="title" maxlength="80" required placeholder="例如：求购数据库参考书"></label>
+    <label class="form-field">分类<select name="category" required><option>教材书籍</option><option>数码电子</option><option>生活好物</option><option>运动出行</option><option>服饰配件</option></select></label>
+    <label class="form-field">所在校区<select name="campus" required><option value="东校区">东校区</option><option value="西校区">西校区</option><option value="南校区">南校区</option></select></label>
+    <label class="form-field">预算上限（元）<input name="budget" type="number" min="0" max="999999" step="0.01" required></label>
+    <label class="form-field">补充说明<textarea name="description" maxlength="500" required placeholder="写下成色、面交等要求"></textarea></label>
+    <div class="publish-submit"><button class="publish" type="submit">发布求购</button><button class="quiet" id="cancelWanted" type="button">取消</button><p id="wantedError" role="alert"></p></div>
+  </form>
+  <nav class="mine-tabs" id="wantedTabs" aria-label="求购范围"><button class="active" data-wanted-scope="all" aria-pressed="true">开放求购</button><button data-wanted-scope="following" aria-pressed="false">我关注的分类</button><button data-wanted-scope="mine" aria-pressed="false">我的求购</button></nav>
+  <fieldset id="interestChoices" hidden><legend>勾选要关注的分类</legend><div class="wanted-actions"></div></fieldset>
+  <div id="wantedList"></div>
+</section>
 <div class="layout" id="listPage"><section aria-label="商品列表"><div class="catalog-header"><div class="catalog-title"><h2 id="listTitle">新鲜上架</h2><span id="count" aria-live="polite"></span></div><button class="mobile-filter" id="toggleFilters" aria-expanded="false" aria-controls="sidebar">筛选</button><label class="sr-only" for="sort">排序方式</label><select class="sort" id="sort"><option value="new">最新发布 ↓</option><option value="low">价格从低到高</option><option value="high">价格从高到低</option></select></div><aside class="sidebar" id="sidebar" aria-label="商品筛选"><div class="filter-title"><b>筛选</b><button class="reset" id="reset">清空</button></div><section class="filter-section"><h3>价格范围</h3><div class="price-fields"><label class="sr-only" for="min">最低价格</label><input id="min" type="number" min="0" placeholder="¥ 最低"><span>–</span><label class="sr-only" for="max">最高价格</label><input id="max" type="number" min="0" placeholder="¥ 最高"></div><div class="price-chips"><button data-price="50">50 元以内</button><button data-price="100">100 元以内</button></div></section><section class="filter-section"><h3>商品成色</h3><div class="checks" id="conditions"><label><input type="checkbox" value="全新未用">全新未用</label><label><input type="checkbox" value="几乎全新">几乎全新</label><label><input type="checkbox" value="正常使用">正常使用</label></div></section><section class="filter-section"><h3>交易状态</h3><div class="checks"><label><input type="checkbox" id="available" checked>只看在售商品</label></div></section><div class="side-note"><strong>见一面，再决定。</strong>约在图书馆、食堂等公共场所，<br>当面看看，更放心。</div></aside><div class="filters-applied" id="summary"></div><div class="grid" id="grid"></div><div class="end" id="end">已经看到全部了</div></section></div>
 <section class="item-page" id="itemPage" hidden aria-label="商品详情"></section>
 
@@ -605,6 +650,7 @@ body:not(.detail-view) .demo-bar .quiet { font-size: 13px; }
 
 <footer class="footer"><span>同学集市　/　让好东西，在校园里继续流动。</span><span>本机演示 · 示例商品图为示意插画</span></footer></main>
 <div class="toast" id="toast" role="status"></div>
+<script src="product-art.js"></script>
 <script>
 const $=s=>document.querySelector(s);const heart='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
 const arts={
@@ -615,11 +661,9 @@ camera:'<path d="M55 98h36l12-24h64l13 24h41v106H55z" fill="#3c4243"/><path d="M
 bike:'<g fill="none" stroke-linejoin="round"><circle cx="66" cy="194" r="46" stroke="#343a36" stroke-width="7"/><circle cx="217" cy="194" r="46" stroke="#343a36" stroke-width="7"/><circle cx="66" cy="194" r="39" stroke="#b9bbae"/><circle cx="217" cy="194" r="39" stroke="#b9bbae"/><path d="m66 194 46-88 38 88H66l106-70 41 70m-110-70h74" stroke="#697e50" stroke-width="7"/><path d="m176 124-10-41h24m-78 23-5-22" stroke="#41483d" stroke-width="5"/><path d="M91 83h30" stroke="#242d25" stroke-width="8"/><circle cx="150" cy="194" r="9" stroke="#666c5c" stroke-width="3"/><path d="m150 194 12 13h10" stroke="#42483f" stroke-width="4"/></g>',
 keyboard:'<g transform="rotate(-12 140 150)"><rect x="24" y="98" width="234" height="104" rx="7" fill="#bdc2b9"/><rect x="28" y="94" width="226" height="102" rx="6" fill="#e8e7dc"/>'+Array.from({length:4},(_,r)=>Array.from({length:11},(_,c)=>'<rect x="'+(35+c*19.3)+'" y="'+(103+r*19)+'" width="16" height="15" rx="2" fill="'+((c===0||c===10)?'#9ca99a':'#fcfaf0')+'" stroke="#c6c8ba" stroke-width=".6"/>').join('')).join('')+'<rect x="92" y="162" width="92" height="15" rx="2" fill="#9ca99a"/></g>',
 bag:'<path d="M119 64V47h43v17" fill="none" stroke="#5b5946" stroke-width="7"/><path d="M69 110q0-49 71-49t71 49v118H69z" fill="#b5ac8e"/><path d="M82 107q0-32 58-32t58 32" fill="none" stroke="#837c64" stroke-width="3"/><rect x="88" y="144" width="104" height="70" rx="9" fill="#a29979"/><path d="M92 158h96" stroke="#605e4c" stroke-width="3"/><path d="M70 127H58v72h11m143-72h11v72h-11" fill="#8c846c"/><rect x="124" y="101" width="34" height="23" rx="2" fill="#e8dcc2"/><text x="141" y="116" text-anchor="middle" fill="#756947" font-size="8">FIELD</text>',
-books2:'<g transform="rotate(8 140 150)"><rect x="57" y="61" width="154" height="174" fill="#c6ac8d"/><rect x="65" y="57" width="145" height="171" fill="#f0e5cd"/><rect x="65" y="57" width="145" height="35" fill="#bd6141"/><text x="138" y="82" fill="#fff6de" font-size="12" text-anchor="middle">读 书 的 好 时 光</text><text x="137" y="130" font-family="serif" font-size="26" fill="#3c3932" text-anchor="middle">人间草木</text><path d="M137 192v-46m0 21q-32-26-33-8 3 17 33 18m0 3q32-32 34-13-3 15-34 20" fill="#74866a" stroke="#74866a" stroke-width="2"/><text x="137" y="216" font-size="10" fill="#6f6658" text-anchor="middle">汪 曾 祺 著</text></g>',
-box:'<path d="m58 102 83-36 81 36-81 38z" fill="#e5c19a"/><path d="M58 102v100l83 40V140z" fill="#cc9d71"/><path d="M141 140v102l81-40V102z" fill="#dbad80"/><path d="m103 83 81 37v31l-16 7v-32L88 90z" fill="#f4d6b2"/><path d="M91 153v30m-10-26 20 10" stroke="#876443" stroke-width="3"/>'};
-function art(kind,bg){return '<svg viewBox="0 0 280 280" role="img" aria-label="商品示意插画"><rect width="280" height="280" fill="'+bg+'"/>'+arts[kind]+'</svg>'}
+books2:'<g transform="rotate(8 140 150)"><rect x="57" y="61" width="154" height="174" fill="#c6ac8d"/><rect x="65" y="57" width="145" height="171" fill="#f0e5cd"/><rect x="65" y="57" width="145" height="35" fill="#bd6141"/><text x="138" y="82" fill="#fff6de" font-size="12" text-anchor="middle">读 书 的 好 时 光</text><text x="137" y="130" font-family="serif" font-size="26" fill="#3c3932" text-anchor="middle">人间草木</text><path d="M137 192v-46m0 21q-32-26-33-8 3 17 33 18m0 3q32-32 34-13-3 15-34 20" fill="#74866a" stroke="#74866a" stroke-width="2"/><text x="137" y="216" font-size="10" fill="#6f6658" text-anchor="middle">汪 曾 祺 著</text></g>'};
 function productImage(p) {
-  return p.photo ? '<img src="'+esc(p.photo)+'" alt="'+esc(p.title)+'的商品照片">' : art(p.art,p.bg);
+  return p.photo ? '<img src="'+esc(p.photo)+'" alt="'+esc(p.title)+'的商品照片">' : productIllustration(p,arts);
 }
 let products=[], favoriteProducts=[];
 let currentUser = {id:sessionStorage.getItem('marketUser')||'demo-gaoyu',name:''};
@@ -635,7 +679,7 @@ const examples = {
   '汪曾祺《人间草木》':['books2','#f1e7db','风吹书页',38]
 };
 function fromApi(p) {
-  const demo=examples[p.title] || ['box','#eee6dc',p.owner_id===currentUser.id?currentUser.name:'示例卖家',null];
+  const demo=(Object.hasOwn(examples,p.title) && examples[p.title]) || [null,null,p.owner_id===currentUser.id?currentUser.name:'示例卖家',null];
   return {id:p.id,ownerId:p.owner_id,title:p.title,cat:p.category,condition:p.condition,campus:p.campus,price:Number(p.price),desc:p.description,photo:p.image_data,status:p.status,time:p.created_at.replace('T',' ').slice(0,16),art:demo[0],bg:demo[1],seller:names[p.owner_id]||demo[2],original:demo[3]};
 }
 async function api(path, options={}) {
@@ -662,8 +706,17 @@ async function toggleFavorite(id, button) {
   finally { button.disabled=false; }
 }
 const isMine = p => p.ownerId === currentUser.id;
+function canReserve(ownerId, status) {
+  return status === 'on_sale' && ownerId !== currentUser.id && Object.hasOwn(names, ownerId);
+}
+function browseOnlyBadge(ownerId, status) {
+  if (ownerId === currentUser.id || canReserve(ownerId, status)) return '';
+  return '<span class="browse-only">仅供浏览</span>';
+}
 const statusText = p => ({on_sale:'在售',off_shelf:'已下架',reserved:'已预订',sold:'已售出'}[p.status]);
 let mineFilter = 'all';
+let wantedScope = 'all';
+let wantedViewVersion = 0;
 let editingId = null;
 let formMode = 'publish';
 let selected='全部闲置',onlyFav=false;const saved=new Set();const cats=['全部闲置','教材书籍','数码电子','生活好物','运动出行','服饰配件'];const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -705,7 +758,7 @@ function productCard(p) {
     (saved.has(p.id)?'取消收藏':'收藏')+esc(p.title)+'">'+heart+'</button>' +
     '<div class="card-body"><button class="product-title" data-open="'+p.id+'" '+(p.status==='off_shelf'&&!isMine(p)?'disabled':'')+'>'+esc(p.title)+'</button>' +
     '<div class="price"><small>¥</small>'+p.price+(p.original?'<del>¥'+p.original+'</del>':'')+'</div>' +
-    '<div class="meta">'+p.condition+' · '+p.campus+'</div></div></article>';
+    '<div class="meta">'+p.condition+' · '+p.campus+browseOnlyBadge(p.ownerId,p.status)+'</div></div></article>';
 }
 
 function render() {
@@ -797,7 +850,7 @@ function prepareForm(p) {
   } else if (!$('#listingCampus').value) $('#listingCampus').value=$('#campus').value;
 }
 
-function renderItem(p) {
+function renderItem(p, wantedResponseId=null) {
   $('#itemPage').innerHTML = 
     '<div class="item-breadcrumb"><button class="back-list" id="backToList">← 返回列表</button>' +
     '<span aria-hidden="true">/</span><span>'+esc(p.cat)+'</span></div>' +
@@ -805,7 +858,7 @@ function renderItem(p) {
       '<figure class="item-picture">'+productImage(p)+'</figure>' +
       '<p class="item-caption">'+(p.photo?'商品照片':'商品示意插画 · 暂无实拍照片')+'</p>' +
     '</div><div class="item-overview">' +
-      '<div class="item-status"><strong>'+statusText(p)+'</strong><span>发布于 '+esc(p.time)+'</span></div>' +
+      '<div class="item-status"><strong>'+statusText(p)+'</strong>'+browseOnlyBadge(p.ownerId,p.status)+'<span>发布于 '+esc(p.time)+'</span></div>' +
       '<h1 class="item-title" id="itemTitle" tabindex="-1">'+esc(p.title)+'</h1>' +
       '<div class="item-price"><small>¥</small>'+p.price+(p.original?'<del>参考原价 ¥'+p.original+'</del>':'')+'</div>' +
       '<p class="item-price-note">校内面交 · 具体交易事宜与卖家确认</p>' +
@@ -815,18 +868,47 @@ function renderItem(p) {
         '<div><dt>交易方式</dt><dd>当面交易</dd></div></dl>' +
       '<div class="item-seller"><span class="avatar">'+esc(p.seller[0])+'</span><div><strong>'+esc(p.seller)+
         '</strong><p>'+esc(p.campus)+' · 示例卖家</p></div></div>' +
-      '<div class="item-actions"><button class="publish" id="itemContact" '+((p.status==='sold'||p.status==='reserved'||(!isMine(p)&&!['demo-gaoyu','demo-2'].includes(p.ownerId)))?'disabled':'')+'>'+
-        (p.status==='sold'?'商品已售出':p.status==='reserved'?'商品已预订':isMine(p)?'管理我的闲置':['demo-gaoyu','demo-2'].includes(p.ownerId)?'预约购买':'该示例暂不支持预约')+'</button><button class="item-save" id="itemSave" aria-pressed="'+saved.has(p.id)+'">'+
+      '<div class="item-actions"><button class="publish" id="itemContact" '+((p.status==='sold'||p.status==='reserved'||(!isMine(p)&&!canReserve(p.ownerId,p.status)))?'disabled':'')+'>'+
+        (p.status==='sold'?'商品已售出':p.status==='reserved'?'商品已预订':isMine(p)?'管理我的闲置':canReserve(p.ownerId,p.status)?(wantedResponseId?'预约应征商品':'预约购买'):'该示例暂不支持预约')+'</button><button class="item-save" id="itemSave" aria-pressed="'+saved.has(p.id)+'">'+
         heart+'<span>'+(saved.has(p.id)?'已收藏':'收藏商品')+'</span></button></div>' +
       '<p class="item-demo">'+(isMine(p)?'这是你发布的商品，可在我的闲置中管理。':'演示交易无需付款，收藏会保存到当前演示身份。')+'</p>' +
       '<section class="item-description"><h2>商品描述</h2><p>'+
         esc(p.desc||descriptions[p.id]||'卖家暂未填写详细描述。可以联系了解成色、配件和交接地点。')+'</p></section>' +
       '<div class="item-meetup"><strong>见一面，再决定。</strong><p>约在图书馆、食堂等公共场所，当面检查商品后再确认交易。</p></div>' +
-    '</div></div>';
+    '</div></div>' +
+    (isMine(p)&&p.status==='on_sale'?'<section class="item-community" id="wantedMatches"><h2>可能符合的求购</h2><p>正在查找…</p></section>':'') +
+    '<section class="item-community" id="sellerReviews"><h2>卖家的成交评价</h2><p>正在加载…</p></section>';
   $('#backToList').onclick = backToList;
-  $('#itemContact').onclick = async () => { if(isMine(p)){navigate('#mine');return;} try {await api('/products/'+p.id+'/reserve',{method:'POST'}); await refreshProducts(); navigate('#orders'); toast('预约成功，可在订单中查看。');} catch(e){toast('预约失败，商品可能已被预订。'); await refreshProducts(); showRoute();} };
+  $('#itemContact').onclick = async () => { if(isMine(p)){navigate('#mine');return;} try {await api('/products/'+p.id+'/reserve'+(wantedResponseId?'?wanted_response_id='+wantedResponseId:''),{method:'POST'}); await refreshProducts(); navigate('#orders'); toast('预约成功，可在订单中查看。');} catch(e){toast('预约失败，商品或求购状态可能已经变化。'); await refreshProducts(); showRoute();} };
   if (history.state?.from === '#mine') $('#backToList').textContent = '← 返回我的闲置';
   $('#itemSave').onclick = e => toggleFavorite(p.id,e.currentTarget);
+  renderSellerReviews(p.ownerId);
+  if(isMine(p)&&p.status==='on_sale')renderWantedMatches(p.id);
+}
+
+async function renderSellerReviews(sellerId) {
+  const box=$('#sellerReviews'); if(!box)return;
+  try {
+    const data=await api('/users/'+encodeURIComponent(sellerId)+'/reviews');
+    box.innerHTML='<h2>卖家的成交评价</h2>'+(data.count
+      ? '<p><strong>'+Number(data.average).toFixed(1)+' / 5 分</strong> · '+data.count+' 条买家评价</p><details><summary>查看成交评价</summary>'+data.reviews.map(r=>'<article class="order-row"><strong>'+esc(r.buyer_name)+' · '+r.rating+' / 5 分</strong><p>'+esc(r.title)+' · '+esc(r.created_at.slice(0,10))+'</p><p class="review-comment">'+esc(r.comment||'买家仅评分，未填写文字。')+'</p></article>').join('')+'</details>'
+      : '<p>还没有成交评价。</p>');
+  }catch(e){box.innerHTML='<h2>卖家的成交评价</h2><p>评价加载失败，请刷新重试。</p>';}
+}
+
+async function renderWantedMatches(productId) {
+  const box=$('#wantedMatches'); if(!box)return;
+  try {
+    const rows=await api('/products/'+productId+'/wanted-matches');
+    box.innerHTML='<h2>可能符合的求购</h2><p>以下求购与商品分类、校区相同，且预算足够。请阅读具体要求后再决定是否应征。</p>'+(rows.length
+      ? rows.map(w=>'<article class="order-row"><strong>'+esc(w.title)+'</strong><p>'+esc(w.buyer_name)+' · '+esc(w.campus)+' · 预算 ¥'+Number(w.budget).toFixed(2)+'</p><p>'+esc(w.description)+'</p><button class="publish" data-match-post="'+w.id+'">用这件商品应征</button></article>').join('')
+      : '<p>暂时没有新的匹配求购。已应征的求购不会重复推荐。</p>');
+    box.onclick=async e=>{
+      const button=e.target.closest('[data-match-post]');if(!button)return;button.disabled=true;
+      try{await api('/wanted-posts/'+button.dataset.matchPost+'/responses',{method:'POST',body:JSON.stringify({product_id:productId})});await renderWantedMatches(productId);toast('已应征，买家可以查看你的商品。');}
+      catch(err){toast('应征失败，商品或求购状态可能已变化。');await renderWantedMatches(productId);}
+    };
+  }catch(e){box.innerHTML='<h2>可能符合的求购</h2><p>匹配加载失败，请刷新重试。</p>';}
 }
 
 function updateListHeader() {
@@ -844,23 +926,26 @@ window.addEventListener('resize', () => {
 });
 
 function showRoute() {
-  const match = /^#item-(\d+)$/.exec(location.hash);
+  const match = /^#item-(\d+)(?:-response-(\d+))?$/.exec(location.hash);
   const edit = /^#edit-(\d+)$/.exec(location.hash);
   const isDetail = !!match;
   const isMinePage = location.hash === '#mine';
   const isPublish = location.hash === '#publish' || !!edit;
-  document.body.classList.toggle('detail-view',isDetail || isPublish || isMinePage || location.hash === '#orders' || location.hash === '#overview');
+  const isWanted = location.hash === '#wanted';
+  document.body.classList.toggle('detail-view',isDetail || isPublish || isMinePage || isWanted || location.hash === '#orders' || location.hash === '#overview');
   updateListHeader();
   const isOrders = location.hash === '#orders';
   const isOverview = location.hash === '#overview';
-  $('.detail-header-label').textContent = isOverview ? '交易概览 · 同学集市' : isOrders ? '我的订单 · 同学集市' : isMinePage ? '我的闲置 · 同学集市' : isPublish ? (edit?'编辑闲置':'发布闲置')+' · 同学集市' : '商品详情 · 同校闲置，当面看看';
-  $('#listPage').hidden = isDetail || isPublish || isMinePage || isOrders || isOverview;
+  $('.detail-header-label').textContent = isWanted ? '求购大厅 · 同学集市' : isOverview ? '交易概览 · 同学集市' : isOrders ? '我的订单 · 同学集市' : isMinePage ? '我的闲置 · 同学集市' : isPublish ? (edit?'编辑闲置':'发布闲置')+' · 同学集市' : '商品详情 · 同校闲置，当面看看';
+  $('#listPage').hidden = isDetail || isPublish || isMinePage || isOrders || isOverview || isWanted;
   $('#overviewPage').hidden = !isOverview;
   $('#ordersPage').hidden = !isOrders;
+  $('#wantedPage').hidden = !isWanted;
   $('#itemPage').hidden = !isDetail;
   $('#minePage').hidden = !isMinePage;
   $('#publishPage').hidden = !isPublish;
-  if (isOverview) { renderOverview(); document.title='交易概览 · 同学集市'; window.scrollTo(0,0);
+  if (isWanted) { renderWanted(); document.title='求购大厅 · 同学集市'; window.scrollTo(0,0);
+  } else if (isOverview) { renderOverview(); document.title='交易概览 · 同学集市'; window.scrollTo(0,0);
   } else if (isOrders) { renderOrders(); document.title='我的订单 · 同学集市'; window.scrollTo(0,0);
   } else if (isMinePage) {
     $('.mine-account').innerHTML=esc(currentUser.name)+' · 演示账号<span>商品修改会保存在本机数据库。</span>'; renderMine(); document.title='我的闲置 · 同学集市'; $('#mineTitle').focus({preventScroll:true}); window.scrollTo(0,0);
@@ -875,7 +960,7 @@ function showRoute() {
   } else if (isDetail) {
     const p = products.find(x=>x.id===Number(match[1]) && (x.status!=='off_shelf'||isMine(x)));
     if (p) {
-      renderItem(p); document.title=p.title+' · 同学集市'; $('#itemTitle').focus({preventScroll:true});
+      renderItem(p,match[2]?Number(match[2]):null); document.title=p.title+' · 同学集市'; $('#itemTitle').focus({preventScroll:true});
     } else {
       $('#itemPage').innerHTML='<div class="item-missing"><h1>这件商品暂时找不到了</h1><p>商品可能已下架或不存在。</p><button class="back-list" id="backToList">← 返回列表</button></div>';
       $('#backToList').onclick=backToList; document.title='商品未找到 · 同学集市';
@@ -886,6 +971,54 @@ function showRoute() {
     requestAnimationFrame(()=>{window.scrollTo(0,listScroll); const trigger=document.querySelector('[data-open="'+lastOpenedId+'"]'); if(trigger)trigger.focus({preventScroll:true});});
   }
 }
+
+async function renderWanted() {
+  const version=++wantedViewVersion;
+  const user=currentUser.id;
+  const following=wantedScope==='following';
+  const panel=$('#interestChoices');
+  panel.hidden=!following;
+  const choices=panel.querySelector('div');
+  choices.replaceChildren();
+  const box=$('#wantedList'); box.textContent='正在加载求购信息…';
+  try {
+    const query={all:'',following:'?following=true',mine:'?mine=true'}[wantedScope];
+    const [rows,interests]=await Promise.all([api('/wanted-posts'+query), following?api('/interests'):[]]);
+    if(version!==wantedViewVersion || user!==currentUser.id)return;
+    if(following){
+      for(const category of cats.slice(1)){
+        const label=document.createElement('label');
+        const input=document.createElement('input');
+        input.type='checkbox';
+        input.value=category;
+        input.checked=interests.includes(category);
+        label.append(input,category);
+        choices.append(label);
+      }
+    }
+    const ownProducts=products.filter(p=>isMine(p)&&p.status==='on_sale');
+    box.innerHTML=rows.length?rows.map(w=>{
+      const isOwner=w.buyer_id===currentUser.id;
+      const actions=isOwner
+        ? '<button class="quiet" data-view-responses="'+w.id+'">查看应征（'+w.response_count+'）</button>'+(w.status==='open'?'<button class="quiet" data-close-wanted="'+w.id+'">关闭求购</button>':'')
+        : ownProducts.length
+          ? '<label>选择在售商品 <select data-wanted-product="'+w.id+'"><option value="">请选择</option>'+ownProducts.map(p=>'<option value="'+p.id+'">'+esc(p.title)+' · ¥'+p.price+'</option>').join('')+'</select></label><button class="publish" data-respond="'+w.id+'">应征求购</button>'
+          : '<button class="quiet" data-go-publish>先发布一件商品</button>';
+      return '<article class="order-row wanted-row"><strong>'+esc(w.title)+'</strong><p>'+esc(names[w.buyer_id]||w.buyer_id)+' · '+esc(w.category)+' · '+esc(w.campus)+' · 预算 ¥'+Number(w.budget).toFixed(2)+' · '+({open:'求购中',reserved:'已预约',fulfilled:'已完成',closed:'已关闭'}[w.status])+'</p><p>'+esc(w.description)+'</p><div class="wanted-actions">'+actions+'</div><div class="wanted-responses" id="wantedResponses-'+w.id+'" hidden></div></article>';
+    }).join(''):'<p>'+({mine:'你还没有发布求购。',all:'暂时没有公开的求购信息。你可以发布第一条。',following:interests.length?'关注的分类暂无开放求购。':'勾选一个分类，即可查看该分类的开放求购。'}[wantedScope])+'</p>';
+  } catch(e) { if(version===wantedViewVersion && user===currentUser.id)box.textContent='求购信息加载失败，请检查后端服务。'; }
+}
+
+async function showWantedResponses(id) {
+  const box=$('#wantedResponses-'+id); if(!box)return;
+  if(!box.hidden){box.hidden=true;return;}
+  box.hidden=false; box.textContent='正在加载应征…';
+  try {
+    const [post,rows]=await Promise.all([api('/wanted-posts/'+id),api('/wanted-posts/'+id+'/responses')]);
+    box.innerHTML=rows.length?rows.map(r=>'<p>'+esc(r.title)+' · '+esc(r.campus)+' · ¥'+Number(r.price).toFixed(2)+' · '+(r.status==='active'?'待查看':r.status==='accepted'?'已预约':'已结束')+' '+(post.status==='open'&&r.status==='active'&&r.product_status==='on_sale'?'<button class="quiet" data-open-response="'+r.id+'" data-product="'+r.product_id+'">查看商品并预约 ↗</button>':'')+'</p>').join(''):'<p>还没有同学应征。</p>';
+  } catch(e){box.textContent='应征记录加载失败。';}
+}
+
 window.addEventListener('hashchange',showRoute);
 $('#categories').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){selected=b.dataset.cat;onlyFav=false;nav();render();}};
 $('#grid').onclick=e=>{const like=e.target.closest('[data-like]'),open=e.target.closest('[data-open]');if(like){toggleFavorite(Number(like.dataset.like),like);}else if(open)detail(Number(open.dataset.open));else if(e.target.id==='emptyReset')reset();};
@@ -912,8 +1045,13 @@ function clearPhoto() {
 async function renderOrders(){
   const box=$('#orderList'); box.textContent='正在加载订单…';
   try { const rows=await api('/orders');
-    box.innerHTML=rows.length?rows.map(o=>'<article class="order-row"><strong>'+esc(o.title)+'</strong><p>订单号 '+o.id+' · '+(o.buyer_id===currentUser.id?'我买入':'我卖出')+' · ¥'+o.price+' · '+({reserved:'已预订',cancelled:'已取消',completed:'已完成'}[o.status])+'</p><p>买家：'+esc(names[o.buyer_id]||o.buyer_id)+' · 卖家：'+esc(names[o.seller_id]||o.seller_id)+'</p>'+(o.status==='reserved'?'<button class="quiet" data-order="'+o.id+'" data-action="cancel">取消预约</button>'+(o.seller_id===currentUser.id?'<button class="publish" data-order="'+o.id+'" data-action="complete">确认完成</button>':''):'')+'</article>').join(''):'<p>还没有订单。</p>';
+    box.innerHTML=rows.length?rows.map(o=>'<article class="order-row"><strong>'+esc(o.title)+'</strong><p>订单号 '+o.id+' · '+(o.buyer_id===currentUser.id?'我买入':'我卖出')+' · ¥'+o.price+' · '+({reserved:'已预订',cancelled:'已取消',completed:'已完成'}[o.status])+'</p><p>买家：'+esc(names[o.buyer_id]||o.buyer_id)+' · 卖家：'+esc(names[o.seller_id]||o.seller_id)+'</p>'+(o.status==='reserved'?'<button class="quiet" data-order="'+o.id+'" data-action="cancel">取消预约</button>'+(o.seller_id===currentUser.id?'<button class="publish" data-order="'+o.id+'" data-action="complete">确认完成</button>':''):'')+orderReview(o)+'</article>').join(''):'<p>还没有订单。</p>';
   }catch(e){box.textContent='订单加载失败，请检查后端服务。';}
+}
+function orderReview(o) {
+  if(o.review_rating!==null)return '<p>买家评价：'+o.review_rating+' / 5 分 · '+esc(o.review_comment||'仅评分')+'</p>';
+  if(o.status!=='completed'||o.buyer_id!==currentUser.id)return '';
+  return '<button class="quiet" data-review-open="'+o.id+'">评价本次交易</button><form class="review-form" id="reviewForm-'+o.id+'" data-review-order="'+o.id+'" hidden><label class="form-field">评分<select name="rating" required><option value="">请选择评分</option><option value="5">5 分 · 非常满意</option><option value="4">4 分 · 满意</option><option value="3">3 分 · 一般</option><option value="2">2 分 · 不满意</option><option value="1">1 分 · 很不满意</option></select></label><label class="form-field">评价（选填）<textarea name="comment" maxlength="500" placeholder="商品成色、交接体验如何？"></textarea></label><p>每笔已完成订单可评价一次，提交后不能修改。</p><button class="publish" type="submit">提交评价</button><p role="alert"></p></form>';
 }
 async function renderOverview(){
   const box=$('#overviewContent'); box.textContent='正在加载统计…';
@@ -923,11 +1061,57 @@ async function renderOverview(){
     box.innerHTML='<div class="stats-grid">'+cards.map(x=>'<div class="stats-card"><p>'+x[0]+'</p><strong>'+x[1]+'</strong></div>').join('')+'</div><p>价格合计仅为已完成订单记录的价格之和，不代表真实收款。分类和校区统计包含所有状态的商品。</p><div class="stats-groups">'+group('按分类',data.categories)+group('按校区',data.campuses)+'</div>';
   }catch(e){box.textContent='统计加载失败，请检查后端服务。';}
 }
-$('#orderList').onclick=async e=>{const b=e.target.closest('[data-order]');if(!b)return;b.disabled=true;try{await api('/orders/'+b.dataset.order+'/'+b.dataset.action,{method:'POST'});await refreshProducts();await renderOrders();toast('订单状态已更新。');}catch(e){toast('操作失败，订单可能已经变化。');await renderOrders();}};
+$('#orderList').onclick=async e=>{const review=e.target.closest('[data-review-open]');if(review){const form=$('#reviewForm-'+review.dataset.reviewOpen);form.hidden=!form.hidden;if(!form.hidden)form.querySelector('select').focus();return;}const b=e.target.closest('[data-order]');if(!b)return;b.disabled=true;try{await api('/orders/'+b.dataset.order+'/'+b.dataset.action,{method:'POST'});await refreshProducts();await renderOrders();toast('订单状态已更新。');}catch(e){toast('操作失败，订单可能已经变化。');await renderOrders();}};
+$('#orderList').onsubmit=async e=>{
+  const form=e.target.closest('[data-review-order]');if(!form)return;e.preventDefault();
+  const button=form.querySelector('[type="submit"]');button.disabled=true;
+  const values=Object.fromEntries(new FormData(form));
+  try{await api('/orders/'+form.dataset.reviewOrder+'/review',{method:'POST',body:JSON.stringify({rating:Number(values.rating),comment:values.comment})});await renderOrders();toast('评价已保存。');}
+  catch(err){form.querySelector('[role="alert"]').textContent='提交失败，请确认交易已完成且尚未评价，或刷新后重试。';button.disabled=false;}
+};
 $('#demoUser').value=currentUser.id;
 $('#demoUser').onchange=async e=>{currentUser={id:e.target.value,name:names[e.target.value]};sessionStorage.setItem('marketUser',currentUser.id);saved.clear();onlyFav=false;try{await Promise.all([refreshProducts(),refreshFavorites()]);navigate('#','#',true);render();toast('已切换为'+currentUser.name);}catch(err){toast('切换失败，请检查后端。');}};
 $('#myOrders').onclick=()=>navigate('#orders');
 $('#overviewButton').onclick=()=>navigate('#overview');
+$('#wantedButton').onclick=()=>navigate('#wanted');
+$('#wantedTabs').onclick=e=>{
+  const button=e.target.closest('[data-wanted-scope]');
+  if(!button)return;
+  wantedScope=button.dataset.wantedScope;
+  document.querySelectorAll('[data-wanted-scope]').forEach(b=>{
+    b.classList.toggle('active',b===button);
+    b.setAttribute('aria-pressed',b===button);
+  });
+  renderWanted();
+};
+$('#interestChoices').onchange=async e=>{
+  const input=e.target;
+  const panel=e.currentTarget;
+  panel.disabled=true;
+  try{
+    await api('/interests/'+encodeURIComponent(input.value),{method:input.checked?'PUT':'DELETE'});
+  }catch(err){
+    toast('关注设置保存失败，请重试。');
+  }finally{
+    await renderWanted();
+    panel.disabled=false;
+  }
+};
+$('#newWanted').onclick=()=>{const form=$('#wantedForm');form.reset();$('#wantedError').textContent='';form.hidden=false;form.querySelector('[name=title]').focus();};
+$('#cancelWanted').onclick=()=>{$('#wantedForm').hidden=true;};
+$('#wantedForm').onsubmit=async e=>{
+  e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form));
+  try{await api('/wanted-posts',{method:'POST',body:JSON.stringify(data)});form.hidden=true;await renderWanted();toast('求购已发布。');}
+  catch(err){$('#wantedError').textContent='发布失败，请检查内容或后端服务。';}
+};
+$('#wantedList').onclick=async e=>{
+  const view=e.target.closest('[data-view-responses]'),close=e.target.closest('[data-close-wanted]'),respond=e.target.closest('[data-respond]'),open=e.target.closest('[data-open-response]'),publish=e.target.closest('[data-go-publish]');
+  if(view){showWantedResponses(Number(view.dataset.viewResponses));return;}
+  if(close){try{await api('/wanted-posts/'+close.dataset.closeWanted+'/close',{method:'POST'});await renderWanted();toast('求购已关闭。');}catch(err){toast('当前状态下无法关闭求购。');}return;}
+  if(respond){const select=$('[data-wanted-product="'+respond.dataset.respond+'"]');if(!select.value){toast('请先选择自己发布的在售商品。');return;}try{await api('/wanted-posts/'+respond.dataset.respond+'/responses',{method:'POST',body:JSON.stringify({product_id:Number(select.value)})});await renderWanted();toast('商品已应征。');}catch(err){toast('应征失败，请确认商品仍在售且求购仍开放。');}return;}
+  if(open){navigate('#item-'+open.dataset.product+'-response-'+open.dataset.openResponse);return;}
+  if(publish){navigate('#publish');}
+};
 $('#myItems').onclick = () => { listScroll=window.scrollY; navigate('#mine'); };
 $('#minePublish').onclick = () => navigate('#publish');
 $('#mineTabs').onclick = e => { const b=e.target.closest('[data-status]'); if(b){mineFilter=b.dataset.status;renderMine();} };
@@ -1012,4 +1196,5 @@ document.querySelectorAll('[data-search]').forEach(button => {
 nav();
 Promise.all([refreshProducts(),refreshFavorites()]).then(()=>{render();showRoute();}).catch(()=>{ $('#grid').innerHTML='<div class="empty"><h3>无法连接数据库</h3><p>请检查本机后端和 SQL Server 是否启动，然后刷新页面。</p></div>'; });
 </script>
+<script src="/market-assistant.js"></script>
 </body></html>

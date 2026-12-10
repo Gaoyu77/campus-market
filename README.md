@@ -4,9 +4,11 @@
 
 ## SQLite 免安装教室版
 
-[下载 U 盘完整版（Windows x64，含两份录像）](https://github.com/Gaoyu77/campus-market/releases/download/sqlite-classroom-v1.0.0/campus-market-sqlite-win-x64-usb-full.zip) · [SQLite 实机演示录像](sqlite-classroom/课堂资料/校园集市_SQLite教室版演示.mp4) · [SQLite 使用说明](sqlite-classroom/先读我.txt) · [发布页](https://github.com/Gaoyu77/campus-market/releases/tag/sqlite-classroom-v1.0.0)
+[下载 U 盘完整版（Windows x64，含两份录像）](https://github.com/Gaoyu77/campus-market/releases/download/sqlite-classroom-v2.0.0/campus-market-sqlite-win-x64-usb-full.zip) · [SQLite 实机演示录像](sqlite-classroom/课堂资料/校园集市_SQLite教室版演示.mp4) · [SQLite 使用说明](sqlite-classroom/先读我.txt) · [发布页](https://github.com/Gaoyu77/campus-market/releases/tag/sqlite-classroom-v2.0.0)
 
-在教室电脑上将 ZIP 全部解压到可写目录，双击 **启动校园集市.cmd**。包内已配好 Python 和 SQLite，可离线使用。首页和 SQL 查询页都能打开原字段名版、中文标注版 E-R 图。以小高预约小张的课堂演示讲义，执行预设 SQL，再取消并重查，可按同一订单号观察状态变化。
+在 Windows x64 教室电脑上将 ZIP 全部解压，双击 **启动校园集市.cmd**。运行时和 SQLite 已随包提供。切换小高和小张可以完成求购、应征、预约、取消、成交和评价，在网页的「SQL 查询」中核对订单和评价。两份录像演示基础版本，八表演示步骤见包内《先读我.txt》。
+
+首页和 SQL 查询页均可打开八表 E-R 图。集市助手支持离线识别校区、物品和中文预算，可选的 DeepSeek 在线解析读取本机环境变量 `DEEPSEEK_API_KEY`。初始数据包括 35 件商品和 2 笔历史订单。
 
 SQLite 源码、初始示例数据库和查询练习位于 `sqlite-classroom/`。免安装运行时随发布包提供。下文为 SQL Server 原版的资料和运行方法。
 

@@ -12,7 +12,8 @@ SERVER = os.environ.get('MARKET_DB_SERVER', 'localhost')
 NAME = os.environ.get('MARKET_DB_NAME', 'CampusMarket')
 SCRIPTS = ('schema.sql', 'migration_orders.sql', 'migration_users_favorites.sql',
            'migration_seller_consistency.sql', 'migration_order_price_check.sql',
-           'migration_product_values.sql')
+           'migration_product_values.sql', 'migration_wanted.sql', 'migration_reviews.sql',
+           'migration_user_interests.sql')
 
 
 def connect(database, autocommit=True):
@@ -39,9 +40,10 @@ def main():
         subprocess.run([sys.executable, str(ROOT / 'seed_demo.py')], cwd=ROOT, check=True)
         with connect(NAME) as conn:
             cursor = conn.cursor()
-            cursor.execute((ROOT / 'seed_trade_examples.sql').read_text(encoding='utf-8-sig'))
-            while cursor.nextset():
-                pass
+            for script in ('seed_trade_examples.sql', 'seed_wanted_demo.sql', 'seed_catalog.sql'):
+                cursor.execute((ROOT / script).read_text(encoding='utf-8-sig'))
+                while cursor.nextset():
+                    pass
         print(f'初始化完成：{NAME}。')
     except Exception:
         print(f'初始化未完成；已创建的 {NAME} 被保留，请检查错误并处理后再重试。', file=sys.stderr)

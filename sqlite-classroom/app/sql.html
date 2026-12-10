@@ -1,14 +1,24 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SQL 查询 · 校园集市</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#20201f;background:white;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}header{border-bottom:1px solid #e7e5df}header div,main{max-width:1120px;margin:auto;padding:20px 32px}header div,.actions,.bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header strong{margin-right:auto}a{color:#332f29}main{padding-top:32px}h1{font-size:31px;margin:0 0 8px}h2{font-size:20px;margin:0}p{margin:4px 0 18px;color:#615d56}.bar{margin:16px 0 8px}.bar label{font-weight:600}textarea{display:block;width:100%;height:215px;border:1px solid #c8c6bf;border-radius:8px;padding:14px;font:16px/1.55 Consolas,"Microsoft YaHei",monospace;resize:vertical}select,button{font:inherit;padding:7px 14px;border:1px solid #cfccc5;border-radius:7px;background:white}button{background:#ff7617;color:#161411;border:0;font-weight:650;cursor:pointer}.actions{margin:12px 0 30px}.actions span,#status{color:#615d56;font-size:14px}.scroll{overflow:auto;margin:10px 0 20px}table{border-collapse:collapse;font:15px/1.4 Consolas,"Microsoft YaHei",monospace;min-width:65%}td,th{border-bottom:1px solid #e3e1db;text-align:left;padding:9px 14px;white-space:pre}th{background:#f4f3f0}textarea:focus,select:focus,button:focus-visible{outline:2px solid #b44600}
-</style><header><div><strong>校园集市　/　SQLite 教室版</strong><a href="/">商品列表</a><a href="/er" target="_blank" rel="noopener">E-R 图 ↗</a><a href="/er/zh" target="_blank" rel="noopener">中文 E-R 图 ↗</a></div></header>
+</style><header><div><strong>校园集市　/　SQLite 教室版</strong><a href="/">商品列表</a><a href="/er" target="_blank" rel="noopener">八表 E-R 图 ↗</a><a href="/er/zh" target="_blank" rel="noopener">八表 E-R 图（中文）↗</a></div></header>
 <main><h1>SQL 查询</h1><p>在集市网页完成操作后，重新执行查询即可看到最新记录。当前数据库为 <b>data/CampusMarket.sqlite3</b>。</p>
-<div class="bar"><label for="preset">示例查询</label><select id="preset"><option>课堂讲义 · 商品与订单联查</option><option>全部商品</option><option>最近订单</option><option>用户收藏</option><option>成交笔数与金额</option><option>四张表的建表语句</option></select></div>
+<div class="bar"><label for="preset">示例查询</label><select id="preset"><option>求购 → 应征 → 订单 → 评价</option><option>课堂讲义 · 商品与订单联查</option><option>全部商品</option><option>最近订单</option><option>用户收藏</option><option>成交笔数与金额</option><option>八张表的建表语句</option></select></div>
 <label for="sql">SQL 语句</label><textarea id="sql" spellcheck="false"></textarea>
 <div class="actions"><button id="run">执行 SQL</button><span>Ctrl + Enter　·　每次执行一条只读查询</span></div>
 <h2>查询结果</h2><div id="status" role="status"></div><div id="results" class="scroll"></div></main>
 <script>
 const presets=[
+`SELECT w.id AS 求购号, w.title AS 求购物品, w.status AS 求购状态,
+       r.id AS 应征号, r.status AS 应征状态, p.title AS 应征商品,
+       p.status AS 商品状态, o.id AS 订单号, o.status AS 订单状态,
+       o.price_cents / 100.0 AS 预约价_元, v.rating AS 评分, v.comment AS 评语
+FROM WantedPosts w
+LEFT JOIN WantedResponses r ON r.wanted_post_id=w.id
+LEFT JOIN Products p ON p.id=r.product_id
+LEFT JOIN Orders o ON o.wanted_response_id=r.id
+LEFT JOIN Reviews v ON v.order_id=o.id
+ORDER BY w.id DESC, r.id DESC, o.id DESC;`,
 `SELECT p.id AS 商品号, p.status AS 商品状态,
        o.id AS 订单号, o.status AS 订单状态,
        o.buyer_id AS 买家, o.price_cents / 100.0 AS 预约金额_元
@@ -27,7 +37,7 @@ JOIN Products p ON p.id = f.product_id ORDER BY f.created_at DESC;`,
 `SELECT COUNT(*) AS 完成笔数, COALESCE(SUM(price_cents), 0) / 100.0 AS 成交额_元
 FROM Orders WHERE status = 'completed';`,
 `SELECT name, sql FROM sqlite_master
-WHERE type='table' AND name IN ('Users','Products','Orders','Favorites')
+WHERE type='table' AND name IN ('Users','Products','Orders','Favorites','WantedPosts','WantedResponses','Reviews','UserInterests')
 ORDER BY name;`];
 const $=id=>document.getElementById(id);
 $('preset').onchange=()=>{$('sql').value=presets[$('preset').selectedIndex];};
