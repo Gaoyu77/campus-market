@@ -3,19 +3,10 @@ from pathlib import Path
 import math
 import sqlite3
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.font_manager import FontProperties
-from matplotlib.patches import Ellipse, Polygon, Rectangle
-from PIL import ImageFont
-
+from functools import lru_cache
+from PIL import Image, ImageDraw, ImageFont
 
 RELEASE = Path(__file__).resolve().parent / "sqlite-classroom"
-W, H = 3000, 1570
-INK = "#000000"
-LINE, RULE = "#161616", "#444444"
-FONTS = [Path("C:/Windows/Fonts/msyh.ttc"), Path("C:/Windows/Fonts/msyhbd.ttc")]
 TABLES = {
     "Users": "用户", "Products": "商品", "Orders": "订单", "Favorites": "收藏",
     "WantedPosts": "求购帖", "WantedResponses": "求购应征", "Reviews": "订单评价",
@@ -30,28 +21,29 @@ FIELDS = {
     "wanted_response_id": "求购应征编号", "user_id": "用户编号", "budget_cents": "预算（分）",
     "wanted_post_id": "求购帖编号", "order_id": "订单编号", "rating": "评分", "comment": "评语",
 }
+# Coordinates describe the printed diagram in points on a shared horizontal grid.
 NODES = {
-    "Products": (140, 353), "Orders": (960, 353), "WantedResponses": (550, 1090),
-    "Users": (550, 635), "Favorites": (530, 435), "WantedPosts": (328, 820),
-    "UserInterests": (835, 790), "Reviews": (960, 195),
+    "Products": (265,365), "Users": (1030,365), "Orders": (1745,365),
+    "Favorites": (640,213), "Reviews": (2180,365),
+    "WantedPosts": (605,525), "UserInterests": (1415,525),
+    "WantedResponses": (1030,690),
 }
-# The two point lists are bends before/after the relationship, in parent-to-child order.
+# Each row gives the parent, child, referencing columns, name of the relationship
+# and its routing. The line is printed behind its diamond and the two entities.
 EDGES = [
-    ("Products", "Orders", "product_id seller_id", "交易商品", (560, 290), [], []),
-    ("Products", "Favorites", "product_id", "被收藏", (336, 388), [], []),
-    ("Users", "Favorites", "user_id", "添加收藏", (536, 531), [], []),
-    ("Users", "Products", "owner_id", "发布商品", (333, 496), [], []),
-    ("Orders", "Reviews", "order_id", "获得评价", (960, 271), [], []),
-    ("Users", "Orders", "buyer_id", "购买", (726, 447), [(646, 527)], [(824, 396)]),
-    ("Users", "Orders", "seller_id", "出售", (839, 539), [(710, 594)], [(949, 462)]),
-    ("Users", "UserInterests", "user_id", "登记兴趣", (694, 712), [], []),
-    ("Users", "WantedPosts", "buyer_id", "发布求购", (432, 732), [], []),
-    ("WantedPosts", "WantedResponses", "wanted_post_id", "收到应征", (425, 947), [], []),
-    ("Users", "WantedResponses", "seller_id", "提交应征", (550, 873), [], []),
-    ("Products", "WantedResponses", "product_id seller_id", "提供商品", (146, 813),
-     [(88, 527), (88, 678)], [(213, 971), (345, 1061)]),
-    ("WantedResponses", "Orders", "wanted_response_id", "转为订单", (1046, 805),
-     [(856, 1044), (1004, 939)], [(1083, 669), (1083, 496)]),
+    ("Products","Orders","product_id seller_id","对应订单",(1030,133),[(265,133)],[(1745,133)]),
+    ("Products","Favorites","product_id","被收藏",(450,289),[],[]),
+    ("Users","Favorites","user_id","拥有收藏",(835,289),[],[]),
+    ("Users","Products","owner_id","发布商品",(647,365),[],[]),
+    ("Orders","Reviews","order_id","获得评价",(1970,365),[],[]),
+    ("Users","Orders","buyer_id","买入",(1390,289),[],[]),
+    ("Users","Orders","seller_id","卖出",(1390,402),[],[]),
+    ("Users","UserInterests","user_id","关注分类",(1220,446),[],[]),
+    ("Users","WantedPosts","buyer_id","发布求购",(816,446),[],[]),
+    ("WantedPosts","WantedResponses","wanted_post_id","收到应征",(818,608),[],[]),
+    ("Users","WantedResponses","seller_id","提交应征",(1030,525),[],[]),
+    ("Products","WantedResponses","product_id seller_id","用于应征",(605,690),[(265,690)],[]),
+    ("WantedResponses","Orders","wanted_response_id","产生订单",(1415,690),[],[(1745,690)]),
 ]
 
 
@@ -86,148 +78,176 @@ def schema(db):
     return cols, fks, uniques
 
 
-def width(value, size, bold=False):
-    return ImageFont.truetype(str(FONTS[bold]), round(size * 4)).getlength(value) / 4
+SCALE = 2
+W, H = 2360, 1810
+INK, EDGE = "#171614", "#393734"
+FONT_DIR = Path("C:/Windows/Fonts")
 
 
-def render(cols, fks, uniques, cn):
-    fig = plt.figure(figsize=(W / 100, H / 100), dpi=100, facecolor="white")
-    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, W), ylim=(H, 0), aspect="equal")
-    ax.axis("off")
+class Plate:
+    """Typeset Chen shapes on a white page, using the original classroom serif style."""
+    def __init__(self):
+        self.image = Image.new("RGB", (W * SCALE, H * SCALE), "white")
+        self.pen = ImageDraw.Draw(self.image)
 
-    def text(x, y, value, size=20, bold=False, color=INK, align="center", mask=False):
-        bg = dict(facecolor="white", edgecolor="none", pad=1.25) if mask else None
-        ax.text(x, y, value, va="center", ha=align, color=color, bbox=bg, zorder=4,
-                fontproperties=FontProperties(fname=str(FONTS[bold]), size=size * .72))
+    @staticmethod
+    @lru_cache(maxsize=96)
+    def font(size, latin, bold):
+        file = ("timesbd.ttf" if bold else "times.ttf") if latin else ("STZHONGS.TTF" if bold else "simsun.ttc")
+        return ImageFont.truetype(str(FONT_DIR / file), round(size * SCALE))
 
-    def wire(points, color=LINE, thick=1.65):
-        x, y = zip(*points)
-        ax.plot(x, y, color=color, linewidth=thick * .72, solid_capstyle="round", zorder=1)
+    def text(self, x, y, value, size, bold=False, color=INK, anchor="mm"):
+        latin = value.isascii()
+        font = self.font(size, latin, bold)
+        self.pen.text((round(x*SCALE),round(y*SCALE)), value, font=font, fill=color,
+                      anchor=anchor, stroke_width=int(bold and not latin), stroke_fill=color)
+        return font.getlength(value)/SCALE
 
-    def tbl(name):
-        return TABLES[name] if cn else name
+    def line(self, pts, weight=1.65, color=EDGE):
+        self.pen.line([(round(x*SCALE),round(y*SCALE)) for x,y in pts],fill=color,
+                      width=round(weight*SCALE),joint="curve")
 
-    def entity(x, y, name):
-        label = tbl(name)
-        w = max(103, width(label, 24, True) + 32)
-        ax.add_patch(Rectangle((x-w/2, y-24), w, 48, facecolor="white", edgecolor=INK,
-                               linewidth=1.9, zorder=3))
-        text(x, y-1, label, 24, True, INK)
-        return w
+    def box(self, x, y, label):
+        length=self.font(29,label.isascii(),True).getlength(label)/SCALE
+        w=max(116,length+28)
+        box=tuple(round(v*SCALE) for v in (x-w/2,y-21,x+w/2,y+21))
+        self.pen.rectangle(box,fill="white",outline=INK,width=round(2.5*SCALE))
+        self.text(x,y,label,29,True)
 
-    def diamond(x, y, label):
-        ax.add_patch(Polygon([(x-66,y), (x,y-28), (x+66,y), (x,y+28)],
-                             facecolor="white", edgecolor=INK, lw=1.4, zorder=3))
-        text(x, y-1, label, 18, True, INK)
+    def relation(self, x, y, label):
+        dx,dy=78,26
+        pts=[(x-dx,y),(x,y-dy),(x+dx,y),(x,y+dy)]
+        self.pen.polygon([(round(px*SCALE),round(py*SCALE)) for px,py in pts],fill="white")
+        self.line(pts+[pts[0]],2.1,INK)
+        self.text(x,y,label,20,True)
 
-    def toward(a, b, length):
-        dx, dy = b[0] - a[0], b[1] - a[1]
-        factor = length / math.hypot(dx, dy)
-        return a[0]+dx*factor, a[1]+dy*factor
+    def attr(self, x, y, name, dtype, primary, radius):
+        a,b=radius,25
+        bbox=tuple(round(v*SCALE) for v in (x-a,y-b,x+a,y+b))
+        self.pen.ellipse(bbox,fill="white",outline=EDGE,width=round(1.7*SCALE))
+        length=self.text(x,y-7,name,21,primary)
+        if primary:self.line([(x-length/2,y+3),(x+length/2,y+3)],1.3,INK)
+        self.text(x,y+11,dtype,15,color=EDGE)
 
-    def relation_endpoint(center, path, table, cardinality):
-        # Anchor the cardinality to the relationship side of each leg. This stays
-        # unambiguous where several relationships converge on the same entity.
-        a, b = center, path[0]
-        length = math.dist(a, b)
-        dx, dy = abs(a[0]-b[0])/length, abs(a[1]-b[1])/length
-        border = 1 / (dx/66 + dy/28)
-        extent = min((width(tbl(table), 24, True)+32)/2/dx if dx else math.inf,
-                     24/dy if dy else math.inf) if len(path) == 1 else 0
-        middle = border + .47 * (length-border-extent)
-        p, q = toward(a, b, middle)
-        # A vertical leg needs a side label so the text does not obscure the line.
-        if dx < .35:
-            p += 9
-            text(p, q, cardinality, 17, True, INK, align="left", mask=True)
+
+def render(cols, fks, uniques, cn, panel_dir=None):
+    page=Plate()
+    name=lambda t: TABLES[t] if cn else t
+    page.text(W/2,52,"校园集市 E-R 图",58,True)
+    # Cardinalities sit beside the wire. Never break the wire underneath a numeral.
+    def cardinality(center, end, label, entity_name=None):
+        dx,dy=end[0]-center[0],end[1]-center[1]
+        dist=math.hypot(dx,dy)
+        ux,uy=dx/dist,dy/dist
+        boundary=1/(abs(ux)/78+abs(uy)/26)
+        half_width=max(58,(page.font(29,entity_name.isascii(),True).getlength(entity_name)/SCALE+28)/2) if entity_name else 0
+        inset=min(half_width/abs(ux) if ux else math.inf,21/abs(uy) if uy else math.inf) if entity_name else 0
+        along=min(boundary+112,(boundary+dist-inset)/2)
+        x,y=center[0]+ux*along,center[1]+uy*along
+        if abs(ux)<.35:x+=27
+        else:y-=17
+        page.text(x,y,label,22,True)
+
+    for p,c,fields,verb,center,bends1,bends2 in EDGES:
+        route=[NODES[p],*bends1,center,*bends2,NODES[c]]
+        page.line(route)
+        keys=tuple(fields.split())
+        assert (p,c,keys) in fks
+        mandatory=all(v['notnull'] or v['pk'] for v in cols[c] if v['name'] in keys)
+        unique=any(set(key)<=set(keys) for key in uniques[c])
+        cardinality(center,bends1[-1] if bends1 else NODES[p],"1" if mandatory else "0..1",None if bends1 else name(p))
+        cardinality(center,bends2[0] if bends2 else NODES[c],"0..1" if unique else "0..N",None if bends2 else name(c))
+    for _,_,_,verb,pos,_,_ in EDGES:page.relation(*pos,verb)
+    for table,pos in NODES.items():page.box(*pos,name(table))
+
+    def group(table,cx,cy,small=False):
+        values=list(cols[table])
+        # Use a true elliptical orbit: close neighbours near the two sides are
+        # separated vertically, while neighbours near the top separate horizontally.
+        rx, ry = (177,102) if small else (356,111)
+        if len(values)==2:
+            angles=[math.pi,0]
         else:
-            text(p, q-1, cardinality, 17, True, INK, mask=True)
+            angles=[-math.pi/2+i*2*math.pi/len(values) for i in range(len(values))]
+        locations=[(v,cx+rx*math.cos(a),cy+ry*math.sin(a)) for v,a in zip(values,angles)]
+        for _,x,y in locations:page.line([(cx,cy),(x,y)],1.45)
+        page.box(cx,cy,name(table))
+        for field,x,y in locations:
+            k=field['name']
+            label=(TABLES[table]+'编号' if k=='id' else FIELDS[k]) if cn else k
+            if cn and k=='price_cents':label='预约价（分）' if table=='Orders' else '标价（分）'
+            primary=bool(field['pk'])
+            fw=page.font(21,label.isascii(),primary).getlength(label)/SCALE
+            detail=field['type'] + (' · 可空' if not(primary or field['notnull']) else '')
+            dw=page.font(15,detail.isascii(),False).getlength(detail)/SCALE
+            page.attr(x,y,label,detail,primary,max(61,fw*.64+13,dw*.65+12))
 
-    text(43, 56, "校园集市 E-R 图", 53, True, align="left")
-    text(2955, 62, "SQLite   /   8 个实体   ·   13 个联系   ·   48 个属性", 26, color=INK, align="right")
-    wire([(43, 103), (2957, 103)], INK, 2.2)
-    text(43, 145, "实体与联系", 31, True, align="left")
-    text(1167, 145, "实体属性", 31, True, align="left")
-    text(2957, 145, "同名矩形对应左图实体    ·    属性名下划线表示主键    ·    可空字段单独标注",
-         19, color=INK, align="right")
-    wire([(1136, 129), (1136, 1525)], RULE, 1.3)
-    for parent, child, fields, label, center, before, after in EDGES:
-        fields = tuple(fields.split())
-        assert (parent, child, fields) in fks
-        path = [NODES[parent], *before, center, *after, NODES[child]]
-        wire(path)
-        diamond(*center, label)
-        required = all(col["notnull"] or col["pk"] for col in cols[child] if col["name"] in fields)
-        unique_fk = any(set(u) <= set(fields) for u in uniques[child])
-        relation_endpoint(center, list(reversed([NODES[parent], *before])), parent,
-                          "1" if required else "0..1")
-        relation_endpoint(center, [*after, NODES[child]], child, "0..1" if unique_fk else "0..N")
-    for name, (x,y) in NODES.items():
-        entity(x, y, name)
-
-    def attributes(table, left, right, top, bottom):
-        values = cols[table]
-        mid = (left + right) / 2
-        # Two opposed fans keep every oval directly connected to its entity,
-        # with the SQLite column order running left-to-right across each row.
-        cut = (len(values)+1)//2
-        rows = [values[:cut], values[cut:]]
-        cy = (top+bottom)/2
-        rect_width = entity(mid, cy, table)
-        for sign, items in zip((-1, 1), rows):
-            n = len(items)
-            spacing = min((right-left-8)/n, 228)
-            for i, col in enumerate(items):
-                x = mid + (i-(n-1)/2)*spacing
-                y = cy + sign*100
-                key, primary = col["name"], bool(col["pk"])
-                label = (TABLES[table]+"编号" if key=="id" else FIELDS[key]) if cn else key
-                if cn and table=="Orders" and key=="price_cents":
-                    label = "成交价（分）"
-                if cn and table=="Products" and key=="price_cents":
-                    label = "标价（分）"
-                size = 22
-                oval_w = min(spacing-6, max(124, width(label,size,primary)*1.15 + 27))
-                while width(label,size,primary) > .84*oval_w:
-                    size -= .5
-                detail = col["type"] + (" · 可空" if not (primary or col["notnull"]) else "")
-                oval_w = max(oval_w, width(detail,17)+23)
-                assert oval_w <= spacing-2, (table, key, oval_w, spacing)
-                # Exclusive ports at each entity and ellipse edge avoid wire crossings.
-                port = mid + (i-(n-1)/2) * min(23, (rect_width-16)/max(1,n-1))
-                wire([(port, cy+sign*24), (x, y-sign*33)], LINE, 1.4)
-                ax.add_patch(Ellipse((x,y),oval_w,66, facecolor="white", edgecolor=INK,
-                                     lw=1.05, zorder=3))
-                text(x, y-11, label, size, primary)
-                if primary:
-                    half = width(label, size, True)/2
-                    ax.plot([x-half,x+half], [y+2,y+2], color=INK, lw=1.05, zorder=5)
-                text(x, y+15, detail, 17, color=INK)
-
-    rows = [("Products", "Orders"), ("WantedPosts", "WantedResponses"),
-            ("Users", "Reviews"), ("Favorites", "UserInterests")]
-    for i, tables in enumerate(rows):
-        top, bottom = 172+i*340, 502+i*340
-        for (left, right), table in zip([(1167,2042),(2082,2957)], tables):
-            attributes(table, left, right, top, bottom)
-        if i < len(rows)-1:
-            wire([(1167,bottom+5),(2957,bottom+5)], RULE, 1)
-    wire([(43,1159),(1106,1159)], RULE, 1.3)
-    text(43,1199,"读图与约束",26,True,align="left")
-    notes = [
-        "矩形表示实体，菱形表示联系，椭圆表示属性。每个联系对应一组外键。",
-        "连线一侧的数字表示每条对端记录可关联的本端记录数。1 为恰好一条，",
-        "0..1 为零或一条，0..N 为零到多条。例如，一笔订单最多关联一条评价。",
-        "“交易商品”和“提供商品”均按商品编号、卖家编号共同关联商品及其发布者。",
-        "同一求购帖对同一商品仅可应征一次。一件商品同时最多有一笔预订中订单。",
-        "收藏的用户、商品共同构成主键。用户兴趣的用户、类别共同构成主键。",
-    ]
-    for i, line in enumerate(notes):
-        text(43,1244+i*44,line,22,color=INK,align="left")
-    fn = "校园集市_E-R图_中文版.png" if cn else "校园集市_E-R图_答辩投影.png"
-    out = RELEASE / "图表" / fn
-    fig.savefig(out, dpi=200, facecolor="white")
-    plt.close(fig)
+    page.line([(96,764),(W-96,764)],1.15)
+    page.text(W/2,797,'实体属性',29,True)
+    for table,x,y in [('Products',592,982),('Orders',1768,982),('WantedPosts',592,1279),
+                      ('WantedResponses',1768,1279)]:group(table,x,y)
+    for table,x in [('Users',296),('Favorites',884),('UserInterests',1476),('Reviews',2064)]:
+        group(table,x,1574,True)
+    page.line([(96,1718),(W-96,1718)],1.15)
+    page.text(W/2,1757,'矩形表示实体，菱形表示联系，椭圆表示属性。下划线标出主键，联合主键的各字段分别加线。',22)
+    out=RELEASE/'图表'/('校园集市_E-R图_中文版.png' if cn else '校园集市_E-R图_答辩投影.png')
+    page.image.save(out,optimize=True,dpi=(300,300))
+    if panel_dir is not None:
+        def crop(label,bounds):
+            page.image.crop(tuple(int(i*SCALE) for i in bounds)).save(panel_dir/label,optimize=True)
+        def make_report_relations():
+            # Split the drawing at the optional source of an order. Repeated entity
+            # names denote the same table in both panels of the printed figure.
+            nonlocal page
+            master=page
+            page=Plate()
+            def band(nodes,links):
+                for p,c,fields,center,before,after in links:
+                    key=tuple(fields.split())
+                    assert (p,c,key) in fks
+                    page.line([nodes[p],*before,center,*after,nodes[c]])
+                    mandatory=all(v['notnull'] or v['pk'] for v in cols[c] if v['name'] in key)
+                    unique=any(set(q)<=set(key) for q in uniques[c])
+                    cardinality(center,before[-1] if before else nodes[p],'1' if mandatory else '0..1',None if before else TABLES[p])
+                    cardinality(center,after[0] if after else nodes[c],'0..1' if unique else '0..N',None if after else TABLES[c])
+                for p,c,fields,center,before,after in links:
+                    label=next(v[3] for v in EDGES if v[:3]==(p,c,fields))
+                    page.relation(*center,label)
+                for t,pos in nodes.items():page.box(*pos,TABLES[t])
+            band({'Users':(155,215),'Products':(680,135),'Favorites':(1110,135),
+                  'Orders':(680,395),'Reviews':(1110,395),'UserInterests':(155,455)},[
+                ('Users','Products','owner_id',(419,175),[],[]),
+                ('Users','Favorites','user_id',(620,44),[(155,44)],[(1110,44)]),
+                ('Products','Favorites','product_id',(901,135),[],[]),
+                ('Products','Orders','product_id seller_id',(680,260),[],[]),
+                ('Users','Orders','buyer_id',(450,277),[],[]),
+                ('Users','Orders','seller_id',(399,370),[],[]),
+                ('Orders','Reviews','order_id',(901,395),[],[]),
+                ('Users','UserInterests','user_id',(155,335),[],[])])
+            band({'Users':(155,587),'Products':(155,898),'WantedPosts':(680,587),
+                  'WantedResponses':(680,898),'Orders':(1110,898)},[
+                ('Users','WantedPosts','buyer_id',(419,587),[],[]),
+                ('WantedPosts','WantedResponses','wanted_post_id',(680,739),[],[]),
+                ('Users','WantedResponses','seller_id',(410,745),[],[]),
+                ('Products','WantedResponses','product_id seller_id',(419,898),[],[]),
+                ('WantedResponses','Orders','wanted_response_id',(901,898),[],[])])
+            page.line([(80,510),(1184,510)],1,'#aaaaaa')
+            crop('八表实体联系.png',(39,1,1226,950))
+            page=master
+        make_report_relations()
+        # For A4 printing, place two large entities on separate lines, followed
+        # by the two smaller entities. The attributes use the same artwork as the master.
+        for output, rectangles in [
+            ('八表实体属性.png',[(36,835,1148,1125),(1212,835,2324,1125),(36,1424,1150,1705)]),
+            ('八表实体属性_求购.png',[(36,1132,1148,1421),(1212,1132,2324,1421),(1195,1424,2339,1705)])
+        ]:
+            parts=[page.image.crop(tuple(v*SCALE for v in box)) for box in rectangles]
+            combined=Image.new('RGB',(max(im.width for im in parts),sum(im.height for im in parts)+32*SCALE),'white')
+            y=0
+            for im in parts:
+                combined.paste(im,((combined.width-im.width)//2,y))
+                y+=im.height+16*SCALE
+            combined.save(panel_dir/output,optimize=True)
     return out
 
 
@@ -240,4 +260,5 @@ if __name__ == "__main__":
             assert (cols, fks, uniques) == expected, "Packaged database and schema.sql differ"
     print(f"{len(cols)} entities, {sum(map(len,cols.values()))} attributes, {len(fks)} relationships")
     for cn in (False,True):
-        print(render(cols, fks, uniques, cn))
+        panels = RELEASE.parent / "docs" / "配图"
+        print(render(cols, fks, uniques, cn, panels if not cn else None))
