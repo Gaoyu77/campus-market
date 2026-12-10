@@ -2,6 +2,12 @@
 
 校园二手商品课程设计。原生网页通过 FastAPI 连接 SQL Server，在独立的 `CampusMarket` 数据库中保存商品、收藏、预约和成交记录。
 
+## 实验八课程提交包
+
+[下载完整提交包](https://github.com/Gaoyu77/campus-market/releases/download/course-submission-v2.0.0/campus-market-course-submission-v2.zip) · [八表技术报告](docs/校园集市_课程设计文档.docx) · [附录 A 建库脚本](docs/八表建库.sql)
+
+提交包包含 SQL Server 原版、可离线运行的 SQLite 教室版、两张 Chen E-R 图及 SQL 练习。
+
 ## SQLite 免安装教室版
 
 [下载 U 盘完整版（Windows x64，含两份录像）](https://github.com/Gaoyu77/campus-market/releases/download/sqlite-classroom-v2.0.0/campus-market-sqlite-win-x64-usb-full.zip) · [SQLite 实机演示录像](sqlite-classroom/课堂资料/校园集市_SQLite教室版演示.mp4) · [SQLite 使用说明](sqlite-classroom/先读我.txt) · [发布页](https://github.com/Gaoyu77/campus-market/releases/tag/sqlite-classroom-v2.0.0)
