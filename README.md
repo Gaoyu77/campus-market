@@ -4,7 +4,7 @@
 
 ## 实验八课程提交包
 
-[下载完整提交包](https://github.com/Gaoyu77/campus-market/releases/download/course-submission-v2.0.0/campus-market-course-submission-v2.zip) · [八表技术报告](docs/校园集市_课程设计文档.docx) · [附录 A 建库脚本](docs/八表建库.sql)
+[下载完整提交包](https://github.com/Gaoyu77/campus-market/releases/download/course-submission-v2.0.1/campus-market-course-submission-v2.zip) · [八表技术报告](docs/校园集市_课程设计文档.docx) · [附录 A 建库脚本](docs/八表建库.sql)
 
 提交包包含 SQL Server 原版、可离线运行的 SQLite 教室版、两张 Chen E-R 图及 SQL 练习。
 
