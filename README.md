@@ -4,13 +4,13 @@
 
 ## 实验八课程提交包
 
-[校园集市提交包.zip](https://github.com/Gaoyu77/campus-market/releases/download/course-submission-v2.0.3-r1/campus-market-course-submission-v2.zip) · [八表技术报告](docs/校园集市_课程设计文档.docx) · [附录 A 建库脚本](docs/八表建库.sql)
+[校园集市提交包.zip](https://raw.githubusercontent.com/Gaoyu77/campus-market/downloads/%E6%A0%A1%E5%9B%AD%E9%9B%86%E5%B8%82%E6%8F%90%E4%BA%A4%E5%8C%85.zip) · [八表技术报告](docs/校园集市_课程设计文档.docx) · [附录 A 建库脚本](docs/八表建库.sql)
 
 提交包包含 SQL Server 原版、可离线运行的 SQLite 教室版、两张 Chen E-R 图及 SQL 练习。
 
 ## SQLite 免安装教室版
 
-[校园集市教室版.zip](https://github.com/Gaoyu77/campus-market/releases/download/course-submission-v2.0.3-r1/campus-market-sqlite-win-x64-usb-full.zip) · [SQLite 实机演示录像](sqlite-classroom/课堂资料/校园集市_SQLite教室版演示.mp4) · [SQLite 使用说明](sqlite-classroom/先读我.txt) · [发布页](https://github.com/Gaoyu77/campus-market/releases/tag/course-submission-v2.0.3-r1)
+[校园集市教室版.zip](https://raw.githubusercontent.com/Gaoyu77/campus-market/downloads/%E6%A0%A1%E5%9B%AD%E9%9B%86%E5%B8%82%E6%95%99%E5%AE%A4%E7%89%88.zip) · [SQLite 实机演示录像](sqlite-classroom/课堂资料/校园集市_SQLite教室版演示.mp4) · [SQLite 使用说明](sqlite-classroom/先读我.txt) · [发布页](https://github.com/Gaoyu77/campus-market/releases/tag/course-submission-v2.0.3-r1)
 
 在 Windows x64 教室电脑上将 ZIP 全部解压，双击 **启动校园集市.cmd**。运行时和 SQLite 已随包提供。切换小高和小张可以完成求购、应征、预约、取消、成交和评价，在网页的「SQL 查询」中核对订单和评价。八表演示步骤见包内《先读我.txt》。
 
